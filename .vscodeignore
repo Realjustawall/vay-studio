@@ -9,6 +9,6 @@ scripts/**
 **/*.p12
 **/*.keystore
 runtime/docs/**
-runtime/tools/**
+runtime/tools/theme-gallery.mjs
 runtime/STATUS.md
 runtime/README.md

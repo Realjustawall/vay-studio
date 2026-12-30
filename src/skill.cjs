@@ -4,6 +4,9 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const topics = [
+  [/vay[-_ ]?db|database|sqlite|دیتابیس|پایگاه داده/i, 'VAY_DB.md'],
+  [/canvas|widget|Ui\{|کامپوننت/i, 'CANVAS.md'],
+  [/debug|native|دیباگ/i, 'NATIVE_BUILDS.md'],
   [/style|css|theme|layout|استایل|ظاهر/i, 'EMBEDDED_CSS.md'],
   [/motion|animation|animate|انیمیشن|پویانمایی/i, 'ANIMATION_LIBRARIES_LINUX.md'],
   [/component|import|library|کامپوننت|کتابخانه/i, 'COMPONENTS.md'],

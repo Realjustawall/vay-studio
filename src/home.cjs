@@ -22,7 +22,7 @@ function registerHome(context, runAction, model) {
     reference: 'vayStudio.vayReference',
     skill: 'vayStudio.skill'
   };
-  const projectActions = new Set(['preview', 'buildWeb', 'buildApk', 'buildWindows', 'buildLinux']);
+  const projectActions = new Set(['build','preview', 'buildWeb', 'buildApk', 'buildWindows', 'buildLinux']);
   return function home() {
     if (panel) { panel.reveal(); return; }
     const media = vscode.Uri.joinPath(context.extensionUri, 'media');
@@ -55,7 +55,7 @@ function registerHome(context, runAction, model) {
 <span class="provider-mark" aria-hidden="true">${item.mark}</span><strong>${item.name}</strong><small>${item.route}</small></button>`).join('')}</div>
 </section>
 <section class="targets" aria-labelledby="targets">
-<div class="section-title"><h2 id="targets">Build targets</h2><button class="text-button" data-action="skill">Install VAY Skill</button></div>
+<div class="section-title"><h2 id="targets">Build targets</h2><button class="text-button" data-action="build">Open Build Studio ↗</button><button class="text-button" data-action="skill">Install VAY Skill</button></div>
 <div class="target-grid">${targets.map(([id, title, detail, mark]) => `<button class="target" data-action="${id}">
 <span class="target-icon" aria-hidden="true">${mark}</span><span><strong>${title}</strong><small>${detail}</small></span></button>`).join('')}</div>
 </section></main>

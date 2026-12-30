@@ -49,7 +49,7 @@ internal static class Launcher {
             }
             if (smoke) {
                 using (var client = new WebClient()) {
-                    if (!client.DownloadString(url).Contains("data-xny=")) return 3;
+                    if (!client.DownloadString(url).Contains("id=\"root\"")) return 3;
                     client.Headers[HttpRequestHeader.ContentType] = "application/json";
                     client.Headers["Origin"] = url.GetLeftPart(UriPartial.Authority);
                     client.UploadData(new Uri(url, "db"), "POST", Encoding.UTF8.GetBytes("{\"method\":\"snapshot\"}"));

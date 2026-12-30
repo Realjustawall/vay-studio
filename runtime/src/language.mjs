@@ -1,3 +1,4 @@
+import {widgetNodes, widgetStyles} from './widgets.mjs';
 import {byName, domain, limits, createScope, declare, fits, canFinish, isIdentity, appCapabilities} from './registry.mjs';
 
 import {audioRegions, playbackControls} from './ui-authoring.mjs';
@@ -243,6 +244,9 @@ export function parse(source, allowed) {
   }
 }
 
+const operationNames = ['add','subtract','multiply','divide','remainder','less','equal','greater','min','max'];
+const operationSymbols = ['+','-','*','/','%','<','=','>'];
+
 export function sourceNodes(source, {components = false} = {}) {
   if (typeof source !== 'string' || source.length > limits.source) fail('006', 'Source exceeds limit', 0);
   const pattern = /\s*(@A\.|[A-Z][a-z]?|-?(?:0|[1-9][0-9]*)|"(?:[^"\\\r\n]|\\.)*"|[{},])/y;
@@ -265,15 +269,22 @@ export function sourceNodes(source, {components = false} = {}) {
   }
   take('@A.');
   const nodes = [];
+  const kinds = new Set();
+  const names = new Set();
+  const fills = new Map();
   while (token.value !== null) {
     const {value: mnemonic, offset} = token;
     if (nodes.length >= limits.nodes) fail('006', 'Too many instructions', offset);
-    const op = components && mnemonic === 'Xi' ? {operands: ['text', 'text', 'text']} : byName.get(mnemonic);
+    const op = mnemonic === 'Ui' ? {operands:['text','text','text','text']} : components && mnemonic === 'Xi' ? {operands: ['text', 'text', 'text']} : byName.get(mnemonic);
     if (!op) fail('002', 'Unknown instruction ' + mnemonic, offset);
     token = next();
     take('{');
     const operands = [];
-    const args = op.operands.map((_, index) => {
+    const args = op.operands.map((type, index) => {
+      if (mnemonic === 'Cs' && index === 2 && token.value === '}') {
+        operands.splice(1, 0, {start: operands[1].start, end: operands[1].start});
+        return null;
+      }
       if (index) take(',');
       const {value, offset: at} = token;
       operands.push({start: at, end: at + (value?.length ?? 0)});
@@ -281,15 +292,40 @@ export function sourceNodes(source, {components = false} = {}) {
         let decoded;
         try { decoded = JSON.parse(value); } catch { fail('001', 'Invalid string literal', at); }
         token = next();
+        if (type === 'operation' || type === 'vm-operation') {
+          const code = Math.max(operationNames.indexOf(decoded), operationSymbols.indexOf(decoded));
+          if (code < 0 || (type === 'operation' && code > 3)) fail('004', 'Unknown arithmetic operation ' + decoded, at);
+          return code;
+        }
         return decoded;
       }
       if (!value || !/^-?\d+$/.test(value)) fail('003', 'Expected operand', at);
       token = next();
       return Number(value);
     });
+    if (mnemonic === 'Cs' && args[2] === null) {
+      args[2] = args[1];
+      args[1] = '';
+    }
     const end = token.offset + 1;
     take('}');
-    nodes.push({mnemonic, offset, end, args, operands});
+    if (mnemonic === 'Ui') {
+      const [kind,name,,value] = args;
+      const expanded = widgetNodes(...args);
+      if (!expanded || names.has(name)) fail('004','Invalid widget or duplicate instance name',offset);
+      names.add(name);
+      kinds.add(kind);
+      if (kind === 'bars') value.split(',').forEach((v,i)=>fills.set(name+'-b'+i,Number(v)));
+      if (kind === 'progress') fills.set(name,value);
+      for (const [mnemonic,...args] of expanded) nodes.push({mnemonic,args,offset,end});
+    } else nodes.push({mnemonic, offset, end, args, operands});
+  }
+  if (kinds.size) {
+    const styles = widgetStyles(kinds,fills).map(([mnemonic,...args]) => ({mnemonic,args,offset:0,end:3}));
+    // Keep explicit project rules last so they can override the library defaults.
+    nodes.splice(nodes.findIndex(node => node.mnemonic === 'Cs') < 0 ? nodes.length :
+      nodes.findIndex(node => node.mnemonic === 'Cs'),0,...styles);
+    if (nodes.length > limits.nodes) fail('006','Expanded component limit exceeded',0);
   }
   return nodes;
 }

@@ -197,3 +197,7 @@ Opcode 101 is An{title,sample}. The optional sample is a local table asset. The 
 - Zr renders an interactive cube, diamond or torus with a color and label.
 - Xi accepts a local .vaylib manifest with a named export after #. Yj accepts browser .vayjslib entry modules.
 - Vocabulary 19 adds opcode IDs 113 and 114 while preserving the previous opcode identities and binary format.
+
+## UI source expansion
+
+Ui takes four JSON strings for the component type, unique name, label and value. The compiler expands it to existing instructions before binary encoding. See [Canvas](../docs/CANVAS.md) and [the component index](../docs/REFERENCE.md#canvas-components).

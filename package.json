@@ -2,7 +2,7 @@
   "name": "vay-studio",
   "displayName": "VAY Studio",
   "description": "VAY editing, local builds, and AI-assisted development powered by Y.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "JustAWall",
   "license": "MIT",
   "engines": {

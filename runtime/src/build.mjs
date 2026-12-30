@@ -1,8 +1,9 @@
+import {bundleInternal} from './internal-bundle.mjs';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {gzipSync} from 'node:zlib';
-import {build,transform} from 'esbuild';
+import {transform} from 'esbuild';
 import {iconAssets} from './icons.mjs';
 import {namespaceFor} from './native-manifest.mjs';
 import {fail, validate} from './language.mjs';
@@ -15,12 +16,15 @@ import {fontAssets} from './font-assets.mjs';
 const shells = new Map();
 const lightweightOps = new Set(['A', 'Ln', 'Th', 'Ty', 'Tf', 'Cn', 'Cs', 'Kf', 'Ys', 'Yj', 'Yo',
   'Bx', 'Ge', 'El', 'Bu', 'Fd', 'Ot', 'Li', 'Pi', 'Iu', 'Ib', 'Ig', 'Id', 'Io', 'Ad', 'Ak', 'Ic', 'Ix', 'Bi', 'Ya', 'Zr']);
-async function compileShell(lite, visuals, interaction, deck, autoDeck, scene, trace) {
+const optionalViews = ['Mu','An','Ms','Al','Ed','Fb','Kb','Pi','Av','Mx','Tb','Ch','Vm','J','Nv','Ts','Pn','Ct','Pv'];
+
+async function compileShell(lite, visuals, interaction, deck, autoDeck, scene, trace, views) {
+  const viewFlags = Object.fromEntries(optionalViews.map(name => ['VAY_VIEW_' + name, String(views.includes(name))]));
   const [result, baseStyle, visualStyle, interactionStyle, sceneStyle] = await Promise.all([
-    build({
+    bundleInternal({
       entryPoints: [fileURLToPath(new URL(lite ? './project-lite.mjs' : './shell.mjs', import.meta.url))],
       platform: 'browser', bundle: true, target: ['es2022'], minify: true,
-      define: {'process.env.NODE_ENV': '"production"', XNY_VISUALS: String(visuals), XNY_INTERACTION: String(interaction), XNY_DECK: String(deck), XNY_AUTO_DECK: String(autoDeck), XNY_SCENE: String(scene), XNY_UI_TRACE: String(trace)}, write: false, legalComments: 'inline'
+      define: {...viewFlags, 'process.env.NODE_ENV': '"production"', XNY_VISUALS: String(visuals), XNY_INTERACTION: String(interaction), XNY_DECK: String(deck), XNY_AUTO_DECK: String(autoDeck), XNY_SCENE: String(scene), XNY_UI_TRACE: String(trace)}, write: false, legalComments: 'inline'
     }),
     readFile(new URL(scene && lite && !deck ? './canvas-core.css' : './style.css', import.meta.url), 'utf8'),
     visuals ? readFile(new URL('./canvas-visuals.css', import.meta.url), 'utf8') : '',
@@ -28,15 +32,16 @@ async function compileShell(lite, visuals, interaction, deck, autoDeck, scene, t
     scene ? readFile(new URL('./scene.css', import.meta.url), 'utf8') : ''
   ]);
   const sourceCss = baseStyle + '\n' + visualStyle + interactionStyle + sceneStyle;
-  const css = scene ? (await transform(sourceCss,{loader:'css',minify:true,target:'chrome100'})).code : sourceCss;
+  const css = (await transform(sourceCss,{loader:'css',minify:true,target:'chrome100'})).code;
   const script = result.outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
   const hash = createHash('sha256').update(script).digest('base64');
   const revision = createHash('sha256').update(hash).update(css).digest('hex');
   return {script, css, hash, revision};
 }
-export function loadShell(lite = false, visuals = false, interaction = false, deck = false, autoDeck = false, scene = false, trace = false) {
-  const key = [lite, visuals, interaction, deck, autoDeck, scene, trace].join(':');
-  if (!shells.has(key)) shells.set(key, compileShell(lite, visuals, interaction, deck, autoDeck, scene, trace).catch(error => {
+export function loadShell(lite = false, visuals = false, interaction = false, deck = false, autoDeck = false, scene = false, trace = false, views = optionalViews) {
+  const key = [lite, visuals, interaction, deck, autoDeck, scene, trace, ...views].join(':');
+  if (!shells.has(key) && shells.size >= 32) shells.delete(shells.keys().next().value);
+  if (!shells.has(key)) shells.set(key, compileShell(lite, visuals, interaction, deck, autoDeck, scene, trace, views).catch(error => {
     shells.delete(key);
     throw error;
   }));
@@ -88,7 +93,7 @@ export async function web(ir, {host = 'web', sourceDirectory = process.cwd(), re
   const heading = checked.instructions.find(op => ['Hi', 'Mu'].includes(op.mnemonic)) ??
     checked.instructions.find(op => ['Hd', 'T', 'An'].includes(op.mnemonic) ||
       (op.mnemonic === 'El' && op.args[0] === 'h1'));
-  const title = heading?.args[heading.mnemonic === 'Hi' ? 1 : heading.mnemonic === 'El' ? 2 : 0] ?? 'VAY';
+  const title = heading?.args[heading.mnemonic === 'Hi' ? 1 : heading.mnemonic === 'El' ? 2 : 0] ?? 'XNY';
   const lang = locale?.[0] ?? 'en';
   const music = checked.instructions.some(op => op.mnemonic === 'Mu');
   const icon = music ? '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' +
@@ -107,7 +112,13 @@ export async function web(ir, {host = 'web', sourceDirectory = process.cwd(), re
     checked.instructions.every(op => lightweightOps.has(op.mnemonic));
   const previews = checked.instructions.some(op => op.mnemonic === 'Pv');
   const charts = checked.instructions.some(op => op.mnemonic === 'Ct');
-  const {script, css, hash} = await loadShell(lite, previews || charts, interaction, deck, autoDeck, scene, trace);
+  const compact = !debug && !trace && host !== 'gallery' && !project.module && !lite
+    ? await (await import('./compact-page.mjs')).compactPage(checked) : undefined;
+  const used = new Set(checked.instructions.map(op => op.mnemonic));
+  const views = lite ? optionalViews : optionalViews.filter(name => used.has(name));
+  const shell = compact ?? await loadShell(lite, previews || charts, interaction, deck, autoDeck, scene, trace, views);
+  const {script, css} = shell;
+  const hash = shell.hash ?? (script && createHash('sha256').update(script).digest('base64'));
   const net = kind => [...(configuration.origins.get(kind) ?? [])];
   const connect = host === 'windows' ? ["'self'"] : net('connect');
   const grants = (kind, sources) => {
@@ -125,6 +136,9 @@ export async function web(ir, {host = 'web', sourceDirectory = process.cwd(), re
     ? '<meta name="referrer" content="no-referrer">' : '';
   const assetTemplate = Object.keys(assets.items).length
     ? '<template id="xny-program-assets">' + safeText(JSON.stringify(assets.items)) + '</template>' : '';
+  const root = compact ? '<div id="root">' + compact.markup + '</div>' :
+    '<div id="root" data-xny="' + payload + '"></div>';
+  const runtime = script ? '<script>' + script + '</script>' : '';
   const policy = grants('connect', connect) + worker + grants('img', imageTypes) +
     grants('media', mediaTypes) + grants('font', fontTypes) + grants('script', scripts) +
     grants('style', ["'unsafe-inline'", ...net('style')]) +
@@ -135,10 +149,10 @@ export async function web(ir, {host = 'web', sourceDirectory = process.cwd(), re
     '<meta name="viewport" content="width=device-width,initial-scale=1">' + referrer +
     '<meta http-equiv="Content-Security-Policy" content="' + policy + '"><title>' + safeText(title) + '</title>' + icon + '<style>' +
     font.css + assets.fontCss + ((!music && authored || project.style) ? '@layer xny-base{' + css + '}' + (!music ? authored : '') : css) +
-    '</style>' + projectStyle + '<div id="root" data-xny="' + payload + '"></div>' +
-    notice + assetTemplate + '<script>' + script + '</script>' + projectModule + '</html>\n';
+    '</style>' + projectStyle + root +
+    notice + assetTemplate + runtime + projectModule + '</html>\n';
   if (report) report({
-    target:host, renderer:lite ? 'dom' : 'react', scene, dependencies:project.files,
+    target:host, renderer:compact ? (script ? 'counter' : 'static') : lite ? 'dom' : 'react', scene, dependencies:project.files,
     instructions:checked.instructions.length, capabilities:checked.capabilities,
     bytes:{html:Buffer.byteLength(html),gzip:gzipSync(html).length, runtime:Buffer.byteLength(script),
       styles:Buffer.byteLength(css+project.style+authored),module:Buffer.byteLength(project.module)}

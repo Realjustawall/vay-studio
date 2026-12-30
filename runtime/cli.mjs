@@ -26,7 +26,7 @@ const json = value => output.write(JSON.stringify(value, null, 2) + '\n');
 const grants = appCapabilities;
 function usage() {
   throw new Diagnostic('XNY-E010',
-    'Usage: vay debug-vm <app> <function> <integer> [--script <file>] | data backup|restore <app> <file> [--replace] | data backup-table|restore-table <app> <slot> <file> [--replace] | debug-math <app> <trace.json> | patch <intent.json> <patch.json> [--format intent|source|json] [--policy fast|strict|prove] | synthesize <intent.json> [--format source|json|html|binary] [--policy fast|strict|prove] | verify|explain-proof|check <file> [--policy fast|strict|prove] | benchmark --suite <name> | dataflow <job.vay> [--workspace dir] | matrix <left.csv> <right.csv> | init [app.vay] [--web] | doctor | themes [query] | icons [query] | registry | vocabulary | next [token ...] | check|run|dev|compile|encode|decode|tokens|inspect <file> | diagnose <file> [--target web|linux|android] [--debug sources|ui|all] | test <file> [--cases <json>] | build <file> --target web|windows|android|linux [--debug sources|ui|all]', 0);
+    'Usage: vay debug-vm <app> <function> <integer> [--script <file>] | data backup|restore <app> <file> [--replace] | data backup-table|restore-table <app> <slot> <file> [--replace] | debug-math <app> <trace.json> | patch <intent.json> <patch.json> [--format intent|source|json] [--policy fast|strict|prove] | synthesize <intent.json> [--format source|json|html|binary] [--policy fast|strict|prove] | verify|explain-proof|check <file> [--policy fast|strict|prove] | benchmark --suite <name> | dataflow <job.vay> [--workspace dir] | matrix <left.csv> <right.csv> | init [app.vay] [--web] | doctor | db list|put|get|remove|page|select|check|backup | bytecode <file> <output.vayb> | ui [list|blank|compose|layout|template|gallery] | themes [query] | icons [query] | registry | vocabulary | next [token ...] | run <file> [--target native|web] | check|dev|compile|encode|decode|tokens|inspect <file> | diagnose <file> [--target web|linux|android] [--debug sources|ui|all] | test <file> [--cases <json>] | build <file> --target web|native|windows|android|linux [--debug sources|ui|all|native]', 0);
 }
 async function write(path, data, flags) {
   await mkdir(dirname(resolve(path)), {recursive: true});
@@ -68,6 +68,24 @@ async function main() {
     } : null;
     return json({node: process.version, platform: process.platform, arch: process.arch, ...versions,
       ANDROID_HOME: !!process.env.ANDROID_HOME, web: true, android, linux});
+  }
+  if (command === 'db' && args.length === 1 && args[0] === 'list') {
+    return json((await import('./src/database.mjs')).drivers);
+  }
+  if (command === 'db') {
+    const {dbCommand} = await import('./src/vay-db-cli.mjs');
+    return json(await dbCommand(args));
+  }
+  if (command === 'bytecode') {
+    if (args.length !== 2 || !args[1].endsWith('.vayb')) usage();
+    const {createCompiler} = await import('./src/compiler.mjs');
+    const {binary} = await createCompiler().compileFile(args[0]);
+    await write(args[1],binary,{flag:'wx'});
+    return json({path:args[1],bytes:binary.length});
+  }
+  if (command === 'ui') {
+    const {uiCommand} = await import('./src/ui-catalog.mjs');
+    return json(await uiCommand(args));
   }
   if (command === 'themes') {
     const query = args.join(' ').toLowerCase().trim();
@@ -278,16 +296,22 @@ async function main() {
     case 'run':
     case 'dev':
     case 'build': {
-      const opts = options(args.slice(1), command === 'build' ? ['--target', '--policy', '--version-code', '--version-name', '--debug'] : ['--policy']);
-      const target = opts['--target'] ?? 'web';
+      const opts = options(args.slice(1), command === 'build' ? ['--target', '--policy', '--version-code', '--version-name', '--debug'] :
+        command === 'run' ? ['--target', '--policy'] : ['--policy']);
+      const {unsupportedNative} = await import('./src/desktop.mjs');
+      const autoNative = command === 'run' && ['win32','linux'].includes(process.platform) && !unsupportedNative(ir).length;
+      const target = opts['--target'] ?? (autoNative ? 'native' : 'web');
+      if (command === 'run' && !['web','native'].includes(target)) usage();
       const {policy} = checked(ir, opts);
       const name = basename(file, extname(file));
       const sourceDirectory = dirname(resolve(file));
       if (target !== 'android' && (opts['--version-code'] || opts['--version-name'])) usage();
-      if (opts['--debug'] && (target!=='web' || !['sources','ui','all'].includes(opts['--debug']))) usage();
+      const nativeDebug = target !== 'web' && opts['--debug'] === 'native';
+      if (opts['--debug'] && !nativeDebug && (target !== 'web' || !['sources','ui','all'].includes(opts['--debug']))) usage();
+      if (nativeDebug && unsupportedNative(ir).length) throw new Diagnostic('XNY-E011','Native debugging requires a supported native program.',0);
       if (target==='linux') {
         const {packageLinux}=await import('./src/linux-packaging.mjs');
-        return output.write(await packageLinux(ir,name,{sourceDirectory})+'\n');
+        return output.write(await packageLinux(ir,name,{sourceDirectory,debug:nativeDebug})+'\n');
       }
       const androidDeck = target === 'android' && ir.instructions.some(op => op.mnemonic === 'Ak');
       if (['windows', 'android'].includes(target) && ir.capabilities.includes('web-modules') &&
@@ -303,14 +327,30 @@ async function main() {
       if (['windows', 'android'].includes(target) && ir.instructions.some(op => op.mnemonic === 'An')) {
         throw new Diagnostic('XNY-E011', 'Analytics workbenches currently require the web target.', 0);
       }
-      if (target === 'windows') {
-        const {packageWindows} = await import('./src/packaging.mjs');
-        return output.write(await packageWindows(ir, name, {sourceDirectory}) + '\n');
+      if (target === 'native' || target === 'windows') {
+        if (target === 'native') {
+          const missing = unsupportedNative(ir);
+          if (missing.length) throw new Diagnostic('XNY-E011', 'Unsupported native instructions: ' + missing.join(', '), 0);
+        }
+        const pack = target === 'native' && process.platform === 'linux'
+          ? (await import('./src/linux-packaging.mjs')).packageLinux
+          : (await import('./src/packaging.mjs')).packageWindows;
+        const executable = await pack(ir, name, {sourceDirectory,debug:nativeDebug});
+        output.write(executable + '\n');
+        if (command === 'run') {
+          const child = spawn(executable, [], {stdio:'ignore', detached:true});
+          await new Promise((resolve, reject) => {
+            child.once('spawn', resolve);
+            child.once('error', reject);
+          });
+          child.unref();
+        }
+        return;
       }
       if (target === 'android') {
         const {packageAndroid} = await import('./src/android-packaging.mjs');
         return output.write(await packageAndroid(ir, name, {
-          sourceDirectory, versionCode: Number(opts['--version-code'] ?? 1), versionName: opts['--version-name'] ?? packageInfo.version
+          sourceDirectory, debug:nativeDebug, versionCode: Number(opts['--version-code'] ?? 1), versionName: opts['--version-name'] ?? packageInfo.version
         }) + '\n');
       }
       if (target !== 'web') throw new Diagnostic('XNY-E011', 'Target unavailable: ' + target, 0);

@@ -1,3 +1,9 @@
+# VAY 0.23.0 verification
+
+91 Linux tests passed. Windows passed 87 of 91. Three symlink creation checks required additional permissions and one path assertion compared a short path with its expanded form. Chrome passed the offline Canvas workflow. See [adapter coverage](docs/CORE.md).
+
+## Previous release
+
 # VAY 0.22.0 verification
 
 - The CLI reports VAY 0.22.0. Canonical files are .vay, .vayc, .vays, .vaya, .vaylib, .vayjslib and .vayb. Examples, Spindle source, documentation and new scaffolds use VAY. Released Vey, XNY and XTY source conventions continue to load. Opcode IDs and runtime protocol identifiers remain compatible.
@@ -159,3 +165,8 @@ This source release restores the cross-platform dependency lock, the compiler an
 On Linux x64 with an Intel Xeon Platinum 8370C and Node 24.22.3, the example benchmark measured 0.09–3.82 ms for parsing, strict verification and binary round-tripping per example. The first HTML package took 176.51 ms including the shared runtime build. Subsequent packaging ranged from 0.69 to 71.64 ms. These are measurements from a single run.
 
 The supplied reference catalog contains 10,394 distinct candidate URLs, including 4,950 application candidates. This release's benchmark uses the 14 shipped XNY examples. Repository-by-repository review, verification of third-party apps and the broader platform features described in the reference brief remain open.
+
+## VAY DB host preview
+
+Windows, Node 24.11.0. Standalone source 511723c. The CLI, host read-only adapter, parameter binding, dashboard bytecode and removal passed integration testing. Chrome storage smoke passed. Windows regression suite passed 88 of 92 tests. Four filesystem tests failed in component, host, library and project path handling. One local run on 12,408 icon metadata rows took 47.36 ms for writes and 128.27 ms for checked warm lookups. Database files occupied 2,691,072 bytes before closing. No distributed-scale validation or production security audit.
+VAY DB ab9bc7e7a0cec096cfa2bdd69349431453d9e57e guards active backups and invalid JSON writes. Windows Node 24.11, 12408 records, 63 ms batch writes and 121 ms checked reads. Plugin registration now snapshots hooks.

@@ -2,7 +2,7 @@ import React, {useId, useRef, useState} from 'react';
 import {debugFunction} from './vm.mjs';
 
 const h = React.createElement;
-const moveLabels = {continue: 'Continue', into: 'Step into', over: 'Step over', out: 'Step out'};
+const moveLabels = {back: 'Step back', continue: 'Continue', into: 'Step into', over: 'Step over', out: 'Step out'};
 const operatorNames = ['Add', 'Subtract', 'Multiply', 'Divide', 'Remainder', 'Less than', 'Equal', 'Greater than', 'Minimum', 'Maximum'];
 const stepLabel = (op, args) => op === 'Op' ? operatorNames[args[0]] : op + '{' + args.join(',') + '}';
 const stackText = values => values?.length ? values.join('  →  ') : values ? 'Empty' : '—';
@@ -15,29 +15,42 @@ export function DebugView({functions, entry, source, registers, title}) {
   const [snapshot, setSnapshot] = useState(() => session.current.inspect());
   const input = useRef(registers);
   const [breakpoints, setBreakpoints] = useState(() => new Set());
+  const [conditions, setConditions] = useState(new Map());
+  const [highWater, setHighWater] = useState(0);
   const [visible, setVisible] = useState(entry);
   const paused = snapshot.state === 'paused';
   const frame = snapshot.frames.at(-1);
   function restart() {
     input.current = registers;
     session.current = makeSession();
-    for (const point of breakpoints) session.current.setBreakpoint(point, true);
+    for (const point of breakpoints) session.current.setBreakpoint(point, true, conditions.get(point));
     setSnapshot(session.current.inspect());
+    setHighWater(0);
     setVisible(entry);
   }
   function move(command) {
-    const next = session.current.move(command);
+    const next = typeof command === 'number' ? session.current.seek(command) : session.current.move(command);
+    setHighWater(previous => Math.max(previous, next.steps));
     setSnapshot(next);
     if (next.frames.length) setVisible(next.frames.at(-1).function);
   }
   function toggle(index, enabled) {
-    session.current.setBreakpoint(index, enabled);
+    session.current.setBreakpoint(index, enabled, conditions.get(index));
     setBreakpoints(current => {
       const updated = new Set(current);
       if (enabled) updated.add(index);
       else updated.delete(index);
       return updated;
     });
+  }
+  function configure(index, change) {
+    const next = new Map(conditions);
+    const condition = {field:'hit', op:'ge', value:1, ...next.get(index), ...change};
+    if (!Number.isSafeInteger(condition.value)) return;
+    if (condition.field) next.set(index,condition);
+    else next.delete(index);
+    session.current.setBreakpoint(index, true, next.get(index));
+    setConditions(next);
   }
   const status = paused ? snapshot.reason === 'breakpoint' ? 'Paused at breakpoint' : 'Paused' :
     snapshot.state === 'finished' ? 'Result ' + snapshot.value : 'Execution stopped';
@@ -47,9 +60,29 @@ export function DebugView({functions, entry, source, registers, title}) {
         h('span', null, snapshot.steps + (snapshot.steps === 1 ? ' instruction' : ' instructions')))),
     h('div', {className: 'vm-debugger-controls', role: 'group', 'aria-label': 'Execution controls'},
       Object.entries(moveLabels).map(([command, label]) => h('button', {key: command, type: 'button',
-        disabled: !paused || (command === 'out' && snapshot.frames.length < 2),
+        disabled: command === 'back' ? !snapshot.steps : !paused || (command === 'out' && snapshot.frames.length < 2),
         onClick: () => move(command)}, label)),
       h('button', {type: 'button', onClick: restart}, 'Restart')),
+    highWater > 0 && h('label', {className:'vm-timeline'}, 'Replay',
+      h('input', {type:'range', min:0, max:highWater, value:snapshot.steps,
+        onChange:event => move(Number(event.target.value))}),
+      h('span', null, snapshot.steps + ' / ' + highWater)),
+    [...breakpoints].map(index => {
+      const condition = conditions.get(index);
+      return h('div', {key:index,className:'vm-condition'},
+        h('span', null, 'Break at ' + index),
+        h('select', {'aria-label':'Condition at ' + index, value:condition?.field ?? '',
+          onChange:event => configure(index,{field:event.target.value})},
+          Object.entries({'':'Always',top:'Stack top',argument:'Argument',depth:'Call depth',hit:'Hit count'})
+            .map(([value,label]) => h('option',{key:value,value},label))),
+        condition && h('select', {'aria-label':'Comparison at ' + index,value:condition.op,
+          onChange:event => configure(index,{op:event.target.value})},
+          Object.entries({eq:'=',ne:'!=',lt:'<',le:'<=',gt:'>',ge:'>='})
+            .map(([value,label]) => h('option',{key:value,value},label))),
+        condition && h('input',{type:'number','aria-label':'Value at ' + index,defaultValue:condition.value,
+          onChange:event => configure(index,{value:event.target.valueAsNumber}),
+          onBlur:event => { event.target.value = String(condition.value); }}));
+    }),
     registers !== input.current && paused && h('p', {className: 'vm-debugger-notice'}, 'Input changed. Restart to use the current registers.'),
     snapshot.state === 'error' && h('p', {role: 'alert'}, snapshot.error),
     h('div', {className: 'vm-debugger-layout'},

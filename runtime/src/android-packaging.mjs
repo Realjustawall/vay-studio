@@ -1,5 +1,7 @@
+import {nativePlan} from './machine.mjs';
+import {unsupportedNative} from './desktop.mjs';
 import {createHash} from 'node:crypto';
-import {link, mkdir, readFile, readdir, unlink, writeFile} from 'node:fs/promises';
+import {mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import {join, resolve} from 'node:path';
 import {fail} from './language.mjs';
 import {nativeManifest} from './native-manifest.mjs';
@@ -57,9 +59,21 @@ export async function androidTools() {
 }
 const runtimes = new Map();
 
-function loadAndroidRuntime({tools, exe, javac, jar, java, androidJar}, dir) {
-  const identity = JSON.stringify([tools, exe, javac, jar, java, androidJar]);
-  if (!runtimes.has(identity)) {
+async function compactActivity(ir, dir) {
+  const {values, rows} = nativePlan(ir);
+  const template = await readFile(join(projectRoot,'native/android/CompactActivity.java'), 'utf8');
+  const program = rows.map(([kind,label,slot=0,a=0,b=0,op=0]) => {
+    const text = JSON.stringify(label).replaceAll('\\\\', '\\134');
+    return 'row("' + kind + '",' + text + ',' + [slot,a,b,op].join(',') + ');';
+  }).join('\n');
+  const source = join(dir,'MainActivity.java');
+  await writeFile(source, template.replace('/*values*/',values.join(',')).replace('/*program*/',() => program));
+  return source;
+}
+
+function loadAndroidRuntime({tools, exe, javac, jar, java, androidJar}, dir, source, debug) {
+  const identity = JSON.stringify([tools, exe, javac, jar, java, androidJar, debug]);
+  if (source || !runtimes.has(identity)) {
     const shared = (async () => {
       const classes = join(dir, 'runtime-classes');
       const resources = join(dir, 'runtime-resources.zip');
@@ -67,21 +81,22 @@ function loadAndroidRuntime({tools, exe, javac, jar, java, androidJar}, dir) {
       await mkdir(classes);
       await Promise.all([
         tool(join(tools, 'aapt2' + exe), ['compile', '--dir', join(projectRoot, 'native/android/res'), '-o', resources]),
-        tool(javac, ['--release', '8', '-classpath', androidJar, '-d', classes,
-          join(projectRoot, 'native/android/MainActivity.java'), join(projectRoot, 'native/android/FolderPicker.java'),
-          join(projectRoot, 'native/android/RecordStore.java')])
+        tool(javac, ['-encoding','UTF-8',debug ? '-g' : '-g:none','--release', '8', '-classpath', androidJar, '-d', classes,
+          ...(source ? [source] : [join(projectRoot, 'native/android/MainActivity.java'), join(projectRoot, 'native/android/FolderPicker.java'),
+          join(projectRoot, 'native/android/RecordStore.java')])])
       ]);
       await tool(jar, ['cf', bytecode, '-C', classes, '.']);
       await tool(java, ['-cp', join(tools, 'lib', 'd8.jar'), 'com.android.tools.r8.D8',
-        '--min-api', '24', '--lib', androidJar, '--output', dir, bytecode]);
+        debug ? '--debug' : '--release', '--min-api', '24', '--lib', androidJar, '--output', dir, bytecode]);
       return Promise.all([readFile(resources), readFile(join(dir, 'classes.dex'))]);
-    })().catch(error => { runtimes.delete(identity); throw error; });
+    })().catch(error => { if (!source) runtimes.delete(identity); throw error; });
+    if (source) return shared;
     runtimes.set(identity, shared);
   }
   return runtimes.get(identity);
 }
 
-export async function packageAndroid(ir, name, {versionCode = 1, versionName = packageInfo.version, quiet = false, sourceDirectory} = {}) {
+export async function packageAndroid(ir, name, {versionCode = 1, versionName = packageInfo.version, quiet = false, debug = false, sourceDirectory} = {}) {
   if (!Number.isSafeInteger(versionCode) || versionCode < 1 || versionCode > 2100000000 ||
       !/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9.-]+)?$/.test(versionName)) {
     fail('011', 'Invalid Android version code or name.', null);
@@ -91,21 +106,23 @@ export async function packageAndroid(ir, name, {versionCode = 1, versionName = p
   if (!androidJar || !tools || !java || !javac || !jar || !keytool) {
     fail('011', 'Android requires API 35 android.jar, complete build tools and a JDK. See XNY_ANDROID_JAR and JAVA_HOME.', null);
   }
+  const compact = !unsupportedNative(ir).length;
+  if (debug && process.env.XNY_ANDROID_SIGNING_STORE) fail('011','Use a development signing key for debugging.',null);
   const manifest = nativeManifest(ir);
-  const title = (manifest.audioDeck ? '' : 'VAY ') + (name.replace(/[^A-Za-z0-9 _-]/g, ' ').trim().slice(0, 40) || 'Application');
+  const title = (manifest.audioDeck ? '' : 'XNY ') + (name.replace(/[^A-Za-z0-9 _-]/g, ' ').trim().slice(0, 40) || 'Application');
   const app = 'xny.app.a' + createHash('sha256').update(manifest.appId).digest('hex').slice(0, 24);
   const dir = await outputFolder(name, 'android');
   const assets = join(dir, 'assets');
   await mkdir(assets);
   const xml = join(dir, 'AndroidManifest.xml');
   await Promise.all([
-    writeFile(join(assets, 'index.html'), await web(ir, {host: 'android', sourceDirectory})),
-    writeFile(join(assets, 'manifest.json'), JSON.stringify(manifest)),
+    !compact && writeFile(join(assets, 'index.html'), await web(ir, {host: 'android', sourceDirectory})),
+    !compact && writeFile(join(assets, 'manifest.json'), JSON.stringify(manifest)),
     writeFile(xml, '<?xml version="1.0" encoding="utf-8"?>\n' +
       '<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="' + app +
       '" android:versionCode="' + versionCode + '" android:versionName="' + versionName + '">' +
       '<uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35"/>' +
-      '<application android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/' +
+      '<application android:debuggable="' + debug + '" android:allowBackup="false" android:usesCleartextTraffic="false" android:icon="@drawable/' +
         (manifest.audioDeck ? 'xny_deck_icon' : 'xny_icon') + '" android:label="' + title + '"' +
         (manifest.audioDeck ? ' android:enableOnBackInvokedCallback="false"' : '') + '>' +
       '<activity android:name="xny.mobile.MainActivity" android:exported="true">' +
@@ -115,15 +132,14 @@ export async function packageAndroid(ir, name, {versionCode = 1, versionName = p
   const unsigned = join(dir, 'unsigned.apk');
   const aligned = join(dir, 'aligned.apk');
   const resources = join(dir, 'resources.zip');
-  const [compiledResources, dex] = await loadAndroidRuntime(kit, dir);
+  const [compiledResources, dex] = await loadAndroidRuntime(kit, dir, compact ? await compactActivity(ir,dir) : null, debug);
   await Promise.all([writeFile(resources, compiledResources), writeFile(join(dir, 'classes.dex'), dex)]);
   await tool(join(tools, 'aapt2' + exe), ['link', '-o', unsigned, '-I', androidJar, '--manifest', xml, '-A', assets, resources]);
   await tool(jar, ['uf', unsigned, '-C', dir, 'classes.dex']);
   await tool(join(tools, 'zipalign' + exe), ['-f', '-p', '4', unsigned, aligned]);
 
   const configured = process.env.XNY_ANDROID_SIGNING_STORE;
-  const debugDirectory = resolve('.toolchain');
-  const key = resolve(configured || join(debugDirectory, 'vay-android-debug.p12'));
+  const key = resolve(configured || join(projectRoot, '.toolchain', 'xny-android-debug.p12'));
   const alias = configured ? process.env.XNY_ANDROID_SIGNING_ALIAS : 'androiddebugkey';
   const storePassFile = process.env.XNY_ANDROID_SIGNING_STORE_PASSFILE;
   const keyPassFile = process.env.XNY_ANDROID_SIGNING_KEY_PASSFILE;
@@ -131,15 +147,9 @@ export async function packageAndroid(ir, name, {versionCode = 1, versionName = p
     fail('011', 'Release signing requires an existing keystore, alias and password files.', null);
   }
   if (!configured && !await exists(key)) {
-    await mkdir(debugDirectory, {recursive: true});
-    const pending = join(dir, 'debug-signing.p12');
-    try {
-      await tool(keytool, ['-genkeypair', '-keystore', pending, '-storetype', 'PKCS12', '-storepass', 'android',
-        '-alias', alias, '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=VAY Android Debug']);
-      await link(pending, key).catch(error => { if (error.code !== 'EEXIST') throw error; });
-    } finally {
-      await unlink(pending).catch(error => { if (error.code !== 'ENOENT') throw error; });
-    }
+    await mkdir(join(projectRoot, '.toolchain'), {recursive: true});
+    await tool(keytool, ['-genkeypair', '-keystore', key, '-storetype', 'PKCS12', '-storepass', 'android',
+      '-alias', alias, '-keyalg', 'RSA', '-keysize', '2048', '-validity', '10000', '-dname', 'CN=XNY Android Debug']);
   }
   const apk = join(dir, configured ? 'application-release.apk' : 'application-debug.apk');
   const signer = ['-jar', join(tools, 'lib', 'apksigner.jar')];

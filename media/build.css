@@ -1,0 +1,25 @@
+:root{color-scheme:dark;font:15px/1.5 system-ui;color:#efeff0;background:#171819}
+*{box-sizing:border-box}
+main{width:min(760px,94%);margin:clamp(22px,6vh,72px) auto}
+header,footer,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,h2{font-size:11px;letter-spacing:1.6px;font-weight:600;color:#b5bab9;text-transform:uppercase}
+.logo{color:#161916;background:#baf0d5;font:bold 17px/32px system-ui;width:32px;text-align:center;border-radius:10px}
+#status{margin-left:auto;color:#baf0d5}
+h1{font-size:clamp(29px,5vw,44px);font-weight:550;letter-spacing:-.05em;margin:36px 0 0}
+.file,pre{font:13px/1.7 var(--vscode-editor-font-family,monospace);color:#bac2bf;overflow-wrap:anywhere}
+section{margin:22px 0;padding:22px;background:#202223;border:1px solid #343737;border-radius:21px}
+h2{margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px}
+button{color:inherit;font:inherit;background:#2c2e30;cursor:pointer;border:1px solid transparent;border-radius:13px;padding:10px 16px}
+button:hover{background:#393c3e}
+button:focus-visible{outline:2px solid #9de7c2;outline-offset:3px}
+button:disabled{opacity:.55;cursor:progress}
+.grid button{text-align:left;padding:16px}
+b,small{display:block}
+b{font:26px/1 system-ui;margin-bottom:24px}
+small{color:#b4bcba;margin-top:3px}
+[aria-pressed=true]{border-color:#9bdabb;background:#203930;color:#c3ffe1}
+footer{justify-content:flex-end;margin-top:24px}
+[data-action=build]{background:#e8f4ee;color:#19251f;font-weight:600}
+nav button{font-size:13px;border-radius:24px}
+pre{white-space:pre-wrap;max-height:34vh;overflow:auto;margin:0}

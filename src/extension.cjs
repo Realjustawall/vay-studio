@@ -10,7 +10,7 @@ const { primary } = require('./studio-providers.cjs');
 
 const config = () => vscode.workspace.getConfiguration('vayStudio');
 const modes = new Set(['sandbox', 'ask', 'auto', 'full']);
-const skillContextPattern = /\bvay\b|\.(?:vay|vayc|vays|vaya|vaylib|vayjslib|vayb)\b|وای|زبان وی/i;
+const skillContextPattern = /vay[-_ ]?db|database|sqlite|دیتابیس|پایگاه داده|\bvay\b|\.(?:vay|vayc|vays|vaya|vaylib|vayjslib|vayb)\b|وای|زبان وی/i;
 const errorText = error => error?.message ?? String(error);
 
 function requireTrust() {
@@ -284,14 +284,14 @@ function activate(context) {
   }
   const preview = require('./preview.cjs').registerPreview(context, { resolve, run, compiler, node, requireTrust });
   const home = require('./home.cjs').registerHome(context, guard(async action => {
-    const native = action !== 'preview' && action !== 'buildWeb';
+    const native = action !== 'build' && action !== 'preview' && action !== 'buildWeb';
     const active = recentFile?.scheme === 'file' && vscode.workspace.getWorkspaceFolder(recentFile) &&
       project.supported(recentFile.fsPath) && (!native || /\.(?:vay|vayb|vays|vayc|vaya|vaylib|vayjslib)$/i.test(recentFile.fsPath))
       ? recentFile : undefined;
     const folder = requireFolder(active);
     let uri = active;
     if (!uri) {
-      const languages = action === 'preview' || action === 'buildWeb' ? '{vay,vayb,html,htm,js,mjs,css}' : '{vay,vayb}';
+      const languages = action === 'build' || action === 'preview' || action === 'buildWeb' ? '{vay,vayb,html,htm,js,mjs,css}' : '{vay,vayb}';
       const files = await vscode.workspace.findFiles(new vscode.RelativePattern(folder, '**/*.' + languages),
         '**/{node_modules,dist,.git}/**', 300);
       const selected = await vscode.window.showQuickPick(files.map(file => ({ label: vscode.workspace.asRelativePath(file), file })),
@@ -309,7 +309,7 @@ function activate(context) {
     notify('busy', { active: Boolean(active), text: 'MCP output will be attached to your next message.' });
   });
 
-  async function compilerAction(command, target, uri) {
+  async function compilerAction(command, target, uri, debug=false) {
     requireTrust();
     const source = await resolve(uri);
     const entryUri = vscode.Uri.file(source.entry);
@@ -323,6 +323,7 @@ function activate(context) {
     }
     const args = [compiler(), command, source.entry, '--policy', 'strict'];
     if (target) args.push('--target', target);
+    if(debug) args.push('--debug',target==='web'?'all':'native');
     output.appendLine('> vay ' + command + ' ' + vscode.workspace.asRelativePath(entryUri) + (target ? ' --target ' + target : ''));
     const result = await vscode.window.withProgress({
       location: vscode.ProgressLocation.Notification, title: command === 'check' ? 'Checking VAY' : 'Building VAY', cancellable: true
@@ -403,13 +404,30 @@ function activate(context) {
     buildWindows: uri => compilerAction('build', 'windows', uri),
     buildLinux: uri => compilerAction('build', 'linux', uri),
     build: async uri => {
-      const target = await vscode.window.showQuickPick([
-        { label: 'Build Web', target: 'web' },
-        { label: 'Build Android APK', target: 'android' },
-        { label: 'Build Windows App', target: 'windows' },
-        { label: 'Build Linux App', target: 'linux' }
-      ], { placeHolder: 'Choose an output target' });
-      if (target) return compilerAction('build', target.target, uri);
+      requireTrust();
+      const source = await resolve(uri);
+      const entry = vscode.Uri.file(source.entry);
+      return require('./build-panel.cjs').openBuild(vscode,context,source,async (action,target)=>{
+        requireTrust();
+        if(action==='preview') { await preview(entry); return 'Preview opened'; }
+        if(action==='build'||action==='debug') return compilerAction('build',target,entry,action==='debug');
+        if(action==='check') { await compilerAction('check',undefined,entry); return 'Strict check passed'; }
+        let args;
+        if(action==='database') {
+          const picked=await vscode.window.showOpenDialog({canSelectFiles:false,canSelectFolders:true,canSelectMany:false,defaultUri:vscode.Uri.file(source.root),openLabel:'Inspect VAY DB'});
+          if(!picked?.length) return 'Selection cancelled';
+          const real=await fs.realpath(picked[0].fsPath);
+          const relative=path.relative(await fs.realpath(source.root),real);
+          if(relative.startsWith('..') || path.isAbsolute(relative)) throw Error('Choose a database inside this workspace.');
+          args=['db','check',real];
+        } else {
+          await resolve(entry);
+          args=['diagnose',source.entry,'--target','web','--debug','all'];
+        }
+        const result=await run(node(),[compiler(),...args],{cwd:source.root,timeout:60000});
+        if(result.code!==0) throw Error(result.stderr || 'Inspection failed');
+        return result.stdout.trim();
+      });
     },
     starter: createStarter
   };

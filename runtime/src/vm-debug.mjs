@@ -9,7 +9,7 @@ export function debugProgram(ir, fn, argument, actions) {
     fail('016', 'Expected a declared function and a safe integer argument.', null);
   }
   let session = debugFunction(state.functions, fn, argument, state.registers);
-  const breakpoints = new Set();
+  const breakpoints = new Map();
   function attachSource(snapshot) {
     const span = index => ir.instructions[index] ? sourceSpan(ir.instructions[index]) : null;
     return {...snapshot, span: span(snapshot.instruction),
@@ -22,12 +22,14 @@ export function debugProgram(ir, fn, argument, actions) {
     try {
       if (command === 'restart') {
         session = debugFunction(state.functions, fn, argument, state.registers);
-        for (const point of breakpoints) session.setBreakpoint(point, true);
+        for (const [point, condition] of breakpoints) session.setBreakpoint(point, true, condition);
         snapshot = session.inspect();
+      } else if (command && Object.hasOwn(command,'seek') && Object.keys(command).length === 1) {
+        snapshot = session.seek(command.seek);
       } else if (command && typeof command === 'object' && !Array.isArray(command) &&
-          Object.keys(command).length === 2 && Object.hasOwn(command, 'breakpoint') && Object.hasOwn(command, 'enabled')) {
-        session.setBreakpoint(command.breakpoint, command.enabled);
-        if (command.enabled) breakpoints.add(command.breakpoint);
+          Object.keys(command).every(key => ['breakpoint','enabled','when'].includes(key)) && Object.hasOwn(command, 'breakpoint') && Object.hasOwn(command, 'enabled')) {
+        session.setBreakpoint(command.breakpoint, command.enabled, command.when);
+        if (command.enabled) breakpoints.set(command.breakpoint, command.when);
         else breakpoints.delete(command.breakpoint);
         snapshot = session.inspect();
       } else snapshot = command === 'inspect' ? session.inspect() : session.move(command);

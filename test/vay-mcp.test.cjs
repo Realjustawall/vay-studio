@@ -97,3 +97,10 @@ test('an external MCP host can use the same local server over stdio', async () =
     assert.equal(JSON.parse(result.content[0].text).mnemonic, 'T');
   } finally { await client.close(); }
 });
+test('Studio and MCP route database requests to the same host contract',async()=>{
+  for(const query of ['VayDB backup','دیتابیس وای']) {
+    const context=await callVayTool('vay_context',{query});
+    assert.match(context.prompt,/VAY_DB\.md/);
+    assert.match(context.prompt,/Never invent database opcodes/);
+  }
+});

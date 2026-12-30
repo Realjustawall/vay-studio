@@ -67,3 +67,9 @@ Run `npm test` from the source directory. Launch an extension development host w
 Build the Windows installer with `scripts/package-windows.ps1`. Supply the official Windows x64 ZIP archives for VSCodium 1.143.17232, Node.js 24 and Zig 0.15.2, plus the path to `makensis.exe`. The script stages the packaged desktop app in the output directory so it can also be inspected before installation.
 
 This 0.3.0 release targets Windows x64. The Studio launcher is unsigned. The desktop distribution uses binaries from VSCodium, Node.js and Zig and includes their upstream notices.
+
+## Build Studio 0.4
+
+Open a saved entry and press Ctrl+Shift+B. Choose Web, Windows, Linux or Android. Build with debug info selects web traces or native symbols for supported programs. Debug web build reports the browser compilation plan. Use Inspect VAY DB to run a read-only integrity check on a folder inside the workspace. It returns partition numbers and row counts. It does not expose a SQL console to the assistant.
+
+The bundled VAY 0.23 compiler revision is recorded in runtime/UPSTREAM. The Y assistant and the read-only MCP server share the VAY and VAY-DB skill. Request vay_context with a database query or fetch specification/VAY_DB.md via vay_read_reference. Use Node 24, Android build tools for APKs and a Linux C compiler or VAY_LINUX_ZIG for supported Linux builds from Windows.

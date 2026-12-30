@@ -31,22 +31,38 @@ const properties = new Set(`
   animation-play-state animation-iteration-count animation-direction
   clip-path mask-image mask-position mask-repeat mask-size
   cursor pointer-events accent-color caret-color scroll-margin-top scroll-snap-type scroll-snap-align overscroll-behavior
-  container-type container-name
+  container-type container-name background-clip background-origin mask-mode mask-composite
+  perspective perspective-origin transform-style backface-visibility transform-box
+  text-decoration-color text-decoration-thickness text-decoration-style font-stretch font-feature-settings
+  font-variation-settings text-orientation writing-mode text-indent word-spacing
+  scroll-padding scroll-margin scroll-behavior scroll-snap-stop scrollbar-color scrollbar-width
+  transition-delay transition-behavior color-interpolation visibility user-select resize
+  shape-outside shape-margin border-image border-image-slice border-image-source
+  box-decoration-break column-count column-width column-rule
 `.trim().split(/\s+/));
 const functions = new Set(`
   calc clamp min max minmax repeat fit-content rgb rgba hsl hsla hwb lab lch oklab oklch color color-mix
   linear-gradient radial-gradient conic-gradient repeating-linear-gradient repeating-radial-gradient repeating-conic-gradient
   var translate translatex translatey translate3d rotate rotatex rotatey scale scalex scaley skew skewx skewy
-  polygon circle ellipse inset path
+  polygon circle ellipse inset path perspective matrix matrix3d translatez rotatez rotate3d scale3d skew
   blur brightness contrast drop-shadow grayscale hue-rotate invert opacity saturate sepia cubic-bezier steps
 `.trim().split(/\s+/));
 const states = new Set(['hover', 'focus', 'focus-visible', 'focus-within', 'active', 'disabled', 'checked']);
+const layers = new Set(['before','after']);
+const specialStates = new Map([
+  ['first', ':first-child'], ['last', ':last-child'], ['odd', ':nth-child(odd)'], ['even', ':nth-child(even)'],
+  ['pressed', '[aria-pressed="true"]'], ['expanded', '[aria-expanded="true"]'],
+  ['has-checked', ':has(input:checked)'], ['has-focus', ':focus-within'],
+  ['open', '[open]'], ['empty', ':empty'], ['target', ':target']
+]);
 const parts = new Map([
   ['button', 'button'], ['link', 'a[href]'], ['image', 'img'], ['video', 'video'], ['audio', 'audio'],
   ['player', '.xny-direct-player'], ['stage', '.xny-direct-stage'],
   ['input', 'input'], ['slider', 'input[type="range"]'], ['select', 'select'], ['heading', ':is(h1,h2,h3,h4,h5,h6)']
 ]);
 const preferences = new Map([
+  ['portrait','(orientation:portrait)'], ['landscape','(orientation:landscape)'],
+  ['contrast','(prefers-contrast:more)'], ['fine','(pointer:fine)'],
   ['dark', '(prefers-color-scheme:dark)'], ['light', '(prefers-color-scheme:light)'],
   ['reduce', '(prefers-reduced-motion:reduce)'], ['motion', '(prefers-reduced-motion:no-preference)'],
   ['hoverable', '(hover:hover)'], ['touch', '(pointer:coarse)']
@@ -57,10 +73,22 @@ function styleCondition(text) {
   const terms = text.split('&').map(term => term.trim());
   let state = '';
   let container = null;
+  let scope = "";
   const queries = [];
   if (terms.length > 4) return null;
   for (const term of terms) {
-    if (states.has(term) && !state) { state = ':' + term; continue; }
+    if (states.has(term) || specialStates.has(term)) {
+      state += specialStates.get(term) ?? ':' + term;
+      continue;
+    }
+    const trigger = /^when=([a-z][a-z0-9-]{0,31}):(checked|hover|focus-visible|pressed|expanded)$/.exec(term);
+    if (trigger) {
+      const suffix = specialStates.get(trigger[2]) ?? ':' + trigger[2];
+      scope += ':has([data-xny-el~="' + trigger[1] + '"]' + suffix + ')';
+      continue;
+    }
+    const position = /^item=([1-9][0-9]{0,3})$/.exec(term);
+    if (position) { state += ':nth-child(' + position[1] + ')'; continue; }
     if (preferences.has(term)) { queries.push(preferences.get(term)); continue; }
     const width = /^([a-z][a-z0-9-]{0,31})?(<=|>=)([1-9][0-9]{0,3})$/.exec(term);
     if (!width || Number(width[3]) > 4096) return null;
@@ -71,7 +99,7 @@ function styleCondition(text) {
       container = name + ' ' + query;
     } else queries.push(query);
   }
-  return {state, queries, container};
+  return {state, queries, container, scope};
 }
 
 function styleTargets(text) {
@@ -80,11 +108,11 @@ function styleTargets(text) {
   const parsed = targets.map(target => {
     const [names, part, excess] = target.split('/');
     const path = names.split('>').map(name => name.trim());
-    if (excess !== undefined || (part !== undefined && !parts.has(part)) || path.length > 6 ||
+    if (excess !== undefined || (part !== undefined && !parts.has(part) && !layers.has(part)) || path.length > 6 ||
         !path.every((name, index) => (index === 0 && name === '@') || namePattern.test(name))) return null;
-    return {path, part: part && parts.get(part)};
+    return {path, part: parts.get(part), layer: layers.has(part) ? '::' + part : ''};
   });
-  return parsed.every(Boolean) ? parsed : null;
+  return parsed.every(Boolean) && parsed.every(item => !!item.layer === !!parsed[0].layer) ? parsed : null;
 }
 
 function declarationValue(text) {
@@ -143,7 +171,7 @@ export function parseStyleRule(args) {
 }
 
 const animatable = new Set(['opacity', 'transform', 'translate', 'rotate', 'scale',
-  'transform-origin', 'color', 'background-color', 'border-color', 'box-shadow', 'filter']);
+  'transform-origin', 'color', 'background-color', 'border-color', 'box-shadow', 'filter', 'clip-path', 'background-position', 'border-radius', 'letter-spacing', 'backdrop-filter']);
 
 export function keyframe([name, position, input]) {
   const declarations = parseStyleRule(['@', '', input])?.declarations;
@@ -168,14 +196,16 @@ export function authoredCss(instructions, assets, shadow = false) {
     frames.sort((a, b) => a.position - b.position).map(({position, declarations}) =>
       position + '%{' + bodyFor(declarations) + '}').join('') + '}');
   const rules = instructions.filter(op => op.mnemonic === 'Cs').map(op => {
-    const {targets, state, queries, container, declarations} = parseStyleRule(op.args);
-    const selectors = targets.map(({path, part}) => {
+    const {targets, state, queries, container, scope = '', declarations} = parseStyleRule(op.args);
+    const selectors = targets.map(({path, part, layer}) => {
       const blocks = path.filter(name => name !== '@').map(name => '[data-xny-el~="' + name + '"]').join('>');
       const tail = [blocks, part].filter(Boolean).join(' ');
-      if (shadow && !tail && state) return ':host(' + state + ')';
-      return root + (tail ? ' ' + tail : '') + state;
+      const prefix = scope && shadow ? ':host' : root + scope;
+      if (shadow && scope) return prefix + ' :is(*' + scope + ')' + (tail ? ' ' + tail : '') + state + layer;
+      if (shadow && !tail && state) return ':host(' + state + ')' + layer;
+      return prefix + (tail ? ' ' + tail : '') + state + layer;
     }).join(',');
-    const rule = selectors + '{' + bodyFor(declarations) + '}';
+    const rule = selectors + '{' + (targets[0].layer ? 'content:"";' : '') + bodyFor(declarations) + '}';
     const placed = container ? '@container ' + container + '{' + rule + '}' : rule;
     return queries.length ? '@media ' + queries.join(' and ') + '{' + placed + '}' : placed;
   });

@@ -1,9 +1,9 @@
 ---
 name: vay
-description: Author, explain, check, and build VAY 0.22 programs, components, styles, scripts, motion, and model-token representations. Use when a request concerns a VAY file or the VAY toolchain.
+description: Author, explain, check, and build VAY 0.23 programs, components, styles, scripts, motion, and model-token representations. Use for VAY source, Canvas, debugging, VAY-DB, database snapshots and Studio builds.
 ---
 
-# VAY 0.22
+# VAY 0.23
 
 Use the shortest correct source. Preserve existing app identity, storage slots, register references, target, and companion-file suffixes.
 
@@ -19,6 +19,8 @@ Use the shortest correct source. Preserve existing app identity, storage slots, 
 - `.vay` is an entry; `.vayc` is style; `.vays` is script; `.vaya` is motion; `.vaylib` is a component library; `.vayjslib` is a project-local JavaScript ES module; `.vayb` is compiler-produced binary.
 - Use `Th` and `Ty` for built-in visual themes and typography. `node cli.mjs themes <query>` and `node cli.mjs icons <pack> <query>` return real values.
 - Use the native model-token vocabulary only when the target model and decoder use it. Standard API models receive compact VAY source.
+
+For VAY-DB use [the host API](references/specification/VAY_DB.md). Keep database access on the Node host. Never invent database opcodes. Use bound values and a private directory. For Canvas, Ui takes type, name, label and value as strings. Test with the bundled compiler.
 
 ## Reference routing
 

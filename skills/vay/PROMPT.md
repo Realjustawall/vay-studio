@@ -1,6 +1,6 @@
 # VAY Studio coding contract
 
-Use the bundled VAY 0.22 references as the language contract. Keep source compact and preserve existing names, application identity, storage slots and register bindings. Format one instruction per line when it makes a change easier to review.
+Use the bundled VAY 0.23 references as the language contract. Keep source compact and preserve existing names, application identity, storage slots and register bindings. Format one instruction per line when it makes a change easier to review.
 
 Use built-in VAY first. Confirm operand order and each target's supported capabilities before adding an instruction. Keep JavaScript modules on the web target and choose an existing companion format for CSS, scripts, motion or component libraries. Never output hand-written binary or guessed model-token IDs.
 

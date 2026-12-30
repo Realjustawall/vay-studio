@@ -1,6 +1,10 @@
-# VAY 0.22.0 compiler source
+# VAY 0.23.0 compiler source
 
 VAY compiles `.vay` programs to browser applications and packages them with native Windows or Android hosts. It also supports binary `.vayb` and model-token representations of the same program.
+
+## VAY 0.23 resources
+
+[Compiler, plugins and databases](docs/CORE.md) · [Language and theme reference](docs/REFERENCE.md) · [Canvas](docs/CANVAS.md) · [Native builds](docs/NATIVE-BUILDS.md)
 
 ## Build and run an application
 

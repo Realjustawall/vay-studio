@@ -47,7 +47,7 @@ function createVayServer() {
       }
     });
   }
-  register('vay_list_references', 'List the complete bundled VAY 0.22 reference by document ID.', {}, referenceCatalog);
+  register('vay_list_references', 'List the complete bundled VAY 0.23 reference by document ID.', {}, referenceCatalog);
   register('vay_read_reference', 'Read a page of a bundled VAY reference. The next offset continues the same document.',
     { id: z.string().max(120), offset: z.number().int().nonnegative().optional() },
     ({ id, offset }) => readReference(id, offset));

@@ -212,7 +212,7 @@ export function App({ir, namespace, storage, host, platform, artwork, icons, pro
     const attrs = namedElement(name);
     return project ? {...attrs, className: attrs['data-xny-el']} : attrs;
   };
-  if (ir.instructions.some(op => op.mnemonic === 'Mu')) {
+  if ((typeof VAY_VIEW_Mu === 'undefined' || VAY_VIEW_Mu) && ir.instructions.some(op => op.mnemonic === 'Mu')) {
     return h(AudioLibrary, {ir, assets: programAssets, namespace, storage, css});
   }
   const button = (label, event, key = label) =>
@@ -246,7 +246,8 @@ export function App({ir, namespace, storage, host, platform, artwork, icons, pro
         return h('label', {key: index, className: 'xny-meter'}, b + ' · ' + progress + '%',
           h('progress', {value: progress, max: 100}));
       }
-      case 'Vm': return h(DebugView, {key: index, functions: state.functions, entry: a, source: b, registers, title: c});
+      case 'Vm': return (typeof VAY_VIEW_Vm === 'undefined' || VAY_VIEW_Vm) &&
+        h(DebugView, {key: index, functions: state.functions, entry: a, source: b, registers, title: c});
       case 'Dv': {
         const result = runFunction(state.functions, a, registers[b], registers);
         return h('div', {key: index, className: 'decimal-output', role: 'group', 'aria-label': c},
@@ -276,30 +277,43 @@ export function App({ir, namespace, storage, host, platform, artwork, icons, pro
         h('h1', null, a), h('p', null, b));
       case 'Zr': return (typeof XNY_SCENE === 'undefined' || XNY_SCENE) &&
         h(Scene,{key:index,attrs:elementNames(a),shape:b,color:c,label:d});
-      case 'Ct': return (typeof XNY_VISUALS === 'undefined' || XNY_VISUALS) && programAssets[b] &&
+      case 'Ct': return (typeof VAY_VIEW_Ct === 'undefined' || VAY_VIEW_Ct) &&
+        (typeof XNY_VISUALS === 'undefined' || XNY_VISUALS) && programAssets[b] &&
         h(ChartView, {key:index,title:a,path:b,entry:programAssets[b],xName:c,series:d,mode:e});
-      case 'Pv': return (typeof XNY_VISUALS === 'undefined' || XNY_VISUALS) &&
+      case 'Pv': return (typeof VAY_VIEW_Pv === 'undefined' || VAY_VIEW_Pv) &&
+        (typeof XNY_VISUALS === 'undefined' || XNY_VISUALS) &&
         h(FilePreview, {key:index,title:a,paths:previewPaths(b),assets:programAssets});
-      case 'An': return h(AnalysisView, {key:index,title:a,path:b,entry:programAssets[b]});
-      case 'Ms': return h(MediaWorkspace, {key: index, title: a, description: b, platform, artwork: c ? artwork : ''});
+      case 'An': return (typeof VAY_VIEW_An === 'undefined' || VAY_VIEW_An) &&
+        h(AnalysisView, {key:index,title:a,path:b,entry:programAssets[b]});
+      case 'Ms': return (typeof VAY_VIEW_Ms === 'undefined' || VAY_VIEW_Ms) &&
+        h(MediaWorkspace, {key: index, title: a, description: b, platform, artwork: c ? artwork : ''});
       case 'Al': {
+        if (typeof VAY_VIEW_Al !== 'undefined' && !VAY_VIEW_Al) return null;
         const table = ir.instructions.find(op => op.register === a);
         return h(RecordAlert, {key: index, slot: table.args[0], schema: table.args[1], appId: ir.instructions[0].args[0],
           storage, column: b, limit: c, title: d});
       }
       case 'Ed': {
+        if (typeof VAY_VIEW_Ed !== 'undefined' && !VAY_VIEW_Ed) return null;
         const table = ir.instructions.find(op => op.register === a);
         return h(RecordView, {key: index, slot: table.args[0], schema: table.args[1], appId: ir.instructions[0].args[0],
           storage, title: b, description: c});
       }
-      case 'Fb': return h(FolderView, {key: index, title: a});
-      case 'Kb': return h(BoardView, {key: index, title: b, columnSource: c, cardSource: d,
+      case 'Fb': return (typeof VAY_VIEW_Fb === 'undefined' || VAY_VIEW_Fb) &&
+        h(FolderView, {key: index, title: a});
+      case 'Kb': return (typeof VAY_VIEW_Kb === 'undefined' || VAY_VIEW_Kb) &&
+        h(BoardView, {key: index, title: b, columnSource: c, cardSource: d,
         storage, boardKey: storageKey(ir, instruction, namespace), persian, rtl: locale?.args[1] === 1});
-      case 'Pi': return h(ProgramImage, {key: index, entry: programAssets[a], description: b, caption: c, persian});
-      case 'Av': return h(DirectPlayer, {key: index, entry: programAssets[a], title: b, poster: programAssets[c], persian});
-      case 'Mx': return h(MatrixView, {key: index, dimension: a, preferredEngine: b, title: c, persian});
-      case 'Tb': return h(CsvGrid, {key: index, title: a});
-      case 'Ch': return h(ForecastChart, {key: index, label: c, functions: state.functions, fn: a, value: registers[b], registers, persian});
+      case 'Pi': return (typeof VAY_VIEW_Pi === 'undefined' || VAY_VIEW_Pi) &&
+        h(ProgramImage, {key: index, entry: programAssets[a], description: b, caption: c, persian});
+      case 'Av': return (typeof VAY_VIEW_Av === 'undefined' || VAY_VIEW_Av) &&
+        h(DirectPlayer, {key: index, entry: programAssets[a], title: b, poster: programAssets[c], persian});
+      case 'Mx': return (typeof VAY_VIEW_Mx === 'undefined' || VAY_VIEW_Mx) &&
+        h(MatrixView, {key: index, dimension: a, preferredEngine: b, title: c, persian});
+      case 'Tb': return (typeof VAY_VIEW_Tb === 'undefined' || VAY_VIEW_Tb) &&
+        h(CsvGrid, {key: index, title: a});
+      case 'Ch': return (typeof VAY_VIEW_Ch === 'undefined' || VAY_VIEW_Ch) &&
+        h(ForecastChart, {key: index, label: c, functions: state.functions, fn: a, value: registers[b], registers, persian});
       case 'Mt': return h('div', {key: index, className: 'studio-metric', role: 'group', 'aria-label': b},
         h('span', {'aria-hidden': true}, b), h('strong', {role: 'status'}, registers[a] ?? '—'));
       case 'In':
@@ -320,7 +334,8 @@ export function App({ir, namespace, storage, host, platform, artwork, icons, pro
         return h(SavingsHistory, {key: index, storage, slot: storageKey(ir, owner, namespace),
           balance: registers[a], label: b});
       }
-      case 'J': return h(MathTrace, {key: index, trace: state.trace});
+      case 'J': return (typeof VAY_VIEW_J === 'undefined' || VAY_VIEW_J) &&
+        h(MathTrace, {key: index, trace: state.trace});
       case 'R': return button(d, {type: 'save-money', target: a, amount: b, mode: c}, index);
       case 'V': return h('output', {key: index, 'aria-label': 'Result'}, registers[a] ?? '—');
       case 'C': return button(symbols[d], {type: 'calculate', left: a, right: b, target: c, operation: d}, index);
@@ -381,12 +396,12 @@ export function App({ir, namespace, storage, host, platform, artwork, icons, pro
             'aria-label':persian ? 'بستن پنل' : 'Close panel'},h(UiGlyph,{name:'close'}))),...children));
         return;
       }
-      if (group === 'Ts') {
+      if ((typeof VAY_VIEW_Ts === 'undefined' || VAY_VIEW_Ts) && group === 'Ts') {
         panels.push({label: tabLabel, children});
         append(h(StudioTabs, {key, label: value, panels, rtl: locale?.args[1] === 1}));
         return;
       }
-      if (group === 'Pn') {
+      if ((typeof VAY_VIEW_Pn === 'undefined' || VAY_VIEW_Pn) && group === 'Pn') {
         append(h(StudioPanel, {key, icon: h(DesignIcon, {supply: icons?.[value]}),
           tone: orientation, title: groupArgs[2], description: groupArgs[3]}, children));
         return;
@@ -426,7 +441,7 @@ export function App({ir, namespace, storage, host, platform, artwork, icons, pro
     style: authored ? {...surface.style, ...authoredSurface(authored, programAssets)} : surface.style, className: canvas ? 'xny-canvas' : surface.className + shell,
     'data-xny-style': customStyle || undefined,
     'data-xny-font': font?.key, 'data-xny-custom-font': hasCustomFont(ir) || undefined};
-  if (!navigation) return h('main', attributes, ...content, nav, ...sections, alert);
+  if ((typeof VAY_VIEW_Nv !== 'undefined' && !VAY_VIEW_Nv) || !navigation) return h('main', attributes, ...content, nav, ...sections, alert);
   const logo = ir.instructions.find(op => op.mnemonic === 'Nl' || op.mnemonic === 'Ni');
   const mark = logo?.mnemonic === 'Ni' ? h(DesignIcon, {supply: icons?.[logo.args[0]], label: logo.args[1]}) :
     logo && programAssets[logo.args[0]] ? h('img', {src: programAssets[logo.args[0]].source, alt: logo.args[1], decoding: 'async'}) : null;
