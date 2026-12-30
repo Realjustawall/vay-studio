@@ -1,0 +1,1 @@
+{"scopeName":"source.vay-motion","patterns":[{"match":"^!(?:vay|vey|xny|xty)\\b|\\b(?:motion|frame|at|ease|reduced|duration|timeline|track)\\b","name":"keyword.control.vay"},{"include":"source.vay"}]}

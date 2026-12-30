@@ -1,0 +1,442 @@
+{
+  "name": "vay-studio",
+  "displayName": "VAY Studio",
+  "description": "VAY editing, local builds, and AI-assisted development powered by Y.",
+  "version": "0.2.0",
+  "publisher": "JustAWall",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Machine Learning",
+    "Themes"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Realjustawall/vay.git"
+  },
+  "main": "./src/extension.cjs",
+  "activationEvents": [
+    "onView:vayStudio.chat",
+    "onLanguage:vay",
+    "onLanguage:vay-style",
+    "onLanguage:vay-script",
+    "onLanguage:vay-motion",
+    "onCustomEditor:vayStudio.binary",
+    "onDebugResolve:vay",
+    "onLanguage:vay-library",
+    "onLanguage:vay-js-library",
+    "onStartupFinished"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Editing is available. AI, VAY commands, and addon generation require workspace trust."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "VAY builds and Y edits require a local workspace."
+    }
+  },
+  "scripts": {
+    "test": "node --test test/*.test.cjs"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "vay",
+        "aliases": [
+          "VAY"
+        ],
+        "extensions": [
+          ".vay",
+          ".vey",
+          ".xny",
+          ".xty"
+        ],
+        "configuration": "./syntaxes/config.json"
+      },
+      {
+        "id": "vay-style",
+        "aliases": [
+          "VAY Styles"
+        ],
+        "extensions": [
+          ".vayc"
+        ],
+        "configuration": "./syntaxes/config.json"
+      },
+      {
+        "id": "vay-script",
+        "aliases": [
+          "VAY Script"
+        ],
+        "extensions": [
+          ".vays"
+        ],
+        "configuration": "./syntaxes/config.json"
+      },
+      {
+        "id": "vay-motion",
+        "aliases": [
+          "VAY Motion"
+        ],
+        "extensions": [
+          ".vaya"
+        ],
+        "configuration": "./syntaxes/config.json"
+      },
+      {
+        "id": "vay-library",
+        "aliases": [
+          "VAY Components"
+        ],
+        "extensions": [
+          ".vaylib"
+        ],
+        "configuration": "./syntaxes/config.json"
+      },
+      {
+        "id": "vay-js-library",
+        "aliases": [
+          "VAY JavaScript Library"
+        ],
+        "extensions": [
+          ".vayjslib"
+        ],
+        "configuration": "./syntaxes/config.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "vay",
+        "scopeName": "source.vay",
+        "path": "./syntaxes/vay.json"
+      },
+      {
+        "language": "vay-style",
+        "scopeName": "source.vay-style",
+        "path": "./syntaxes/style.json"
+      },
+      {
+        "language": "vay-script",
+        "scopeName": "source.vay-script",
+        "path": "./syntaxes/script.json"
+      },
+      {
+        "language": "vay-motion",
+        "scopeName": "source.vay-motion",
+        "path": "./syntaxes/motion.json"
+      },
+      {
+        "language": "vay-library",
+        "scopeName": "source.vay-library",
+        "path": "./syntaxes/library.json"
+      },
+      {
+        "language": "vay-js-library",
+        "scopeName": "source.vay-js-library",
+        "path": "./syntaxes/javascript-library.json"
+      }
+    ],
+    "themes": [
+      {
+        "label": "VAY Studio Dark",
+        "uiTheme": "vs-dark",
+        "path": "./themes/graphite.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "vayStudio",
+          "title": "VAY Studio",
+          "icon": "media/y.svg"
+        }
+      ]
+    },
+    "views": {
+      "vayStudio": [
+        {
+          "type": "webview",
+          "id": "vayStudio.chat",
+          "name": "Y Assistant",
+          "icon": "media/y.svg"
+        }
+      ]
+    },
+    "customEditors": [
+      {
+        "viewType": "vayStudio.binary",
+        "displayName": "VAY Binary Inspector",
+        "selector": [
+          {
+            "filenamePattern": "*.vayb"
+          }
+        ],
+        "priority": "default"
+      }
+    ],
+    "commands": [
+      {
+        "command": "vayStudio.open",
+        "title": "Open Y Assistant",
+        "category": "VAY Studio"
+      },
+      {
+        "command": "vayStudio.configure",
+        "title": "Configure AI Provider",
+        "category": "VAY Studio"
+      },
+      {
+        "command": "vayStudio.skill",
+        "title": "Install VAY Skill",
+        "category": "VAY Studio"
+      },
+      {
+        "command": "vayStudio.reference",
+        "title": "Open Language Reference",
+        "category": "VAY Studio"
+      },
+      {
+        "command": "vayStudio.check",
+        "title": "Check Active VAY Program",
+        "category": "VAY Studio",
+        "icon": "$(check)"
+      },
+      {
+        "command": "vayStudio.build",
+        "title": "Build",
+        "category": "VAY Studio",
+        "icon": "$(run-all)"
+      },
+      {
+        "command": "vayStudio.starter",
+        "title": "Create VAY Starter",
+        "category": "VAY Studio"
+      },
+      {
+        "command": "vayStudio.connections",
+        "title": "AI Connections",
+        "category": "VAY Studio",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "vayStudio.mcpConfigure",
+        "title": "Configure MCP Connection",
+        "category": "VAY Studio"
+      },
+      {
+        "command": "vayStudio.mcpTools",
+        "title": "Browse MCP Tools",
+        "category": "VAY Studio",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "vayStudio.home",
+        "title": "Open Studio Home",
+        "category": "VAY Studio",
+        "icon": "$(home)"
+      },
+      {
+        "command": "vayStudio.preview",
+        "title": "Live Preview",
+        "category": "VAY Studio",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "vayStudio.buildWeb",
+        "title": "Build Web",
+        "category": "VAY Studio",
+        "icon": "$(browser)"
+      },
+      {
+        "command": "vayStudio.buildApk",
+        "title": "Build Android APK",
+        "category": "VAY Studio",
+        "icon": "$(device-mobile)"
+      },
+      {
+        "command": "vayStudio.buildWindows",
+        "title": "Build Windows App",
+        "category": "VAY Studio",
+        "icon": "$(window)"
+      },
+      {
+        "command": "vayStudio.buildLinux",
+        "title": "Build Linux App",
+        "category": "VAY Studio",
+        "icon": "$(terminal)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "vayStudio.check",
+          "when": "editorLangId == vay",
+          "group": "navigation@10"
+        },
+        {
+          "command": "vayStudio.preview",
+          "when": "(editorLangId =~ /^(vay(-.*)?|javascript|javascriptreact|css|html)$/ || activeCustomEditorId == 'vayStudio.binary' || resourceExtname == '.vayb' || webviewId == 'vayStudio.binary')",
+          "group": "navigation@10"
+        },
+        {
+          "command": "vayStudio.build",
+          "when": "(editorLangId =~ /^(vay(-.*)?|javascript|javascriptreact|css|html)$/ || activeCustomEditorId == 'vayStudio.binary' || resourceExtname == '.vayb' || webviewId == 'vayStudio.binary')",
+          "group": "navigation@11"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "vayStudio.connections",
+          "when": "view == vayStudio.chat",
+          "group": "navigation@1"
+        },
+        {
+          "command": "vayStudio.mcpTools",
+          "when": "view == vayStudio.chat",
+          "group": "navigation@2"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "vayStudio.open",
+        "key": "ctrl+alt+y",
+        "mac": "cmd+alt+y",
+        "when": ""
+      },
+      {
+        "command": "vayStudio.check",
+        "key": "ctrl+alt+k",
+        "when": "editorLangId == vay"
+      },
+      {
+        "command": "vayStudio.preview",
+        "key": "f5",
+        "when": "!inDebugMode && (editorLangId =~ /^(vay(-.*)?|javascript|javascriptreact|css|html)$/ || activeCustomEditorId == 'vayStudio.binary' || resourceExtname == '.vayb' || webviewId == 'vayStudio.binary')"
+      },
+      {
+        "command": "vayStudio.build",
+        "key": "ctrl+shift+b",
+        "mac": "cmd+shift+b",
+        "when": "(editorLangId =~ /^(vay(-.*)?|javascript|javascriptreact|css|html)$/ || activeCustomEditorId == 'vayStudio.binary' || resourceExtname == '.vayb' || webviewId == 'vayStudio.binary')"
+      }
+    ],
+    "configuration": {
+      "title": "VAY Studio",
+      "properties": {
+        "vayStudio.nodePath": {
+          "type": "string",
+          "default": "node",
+          "scope": "application",
+          "description": "Path to Node.js 24 used for bundled VAY builds."
+        },
+        "vayStudio.cliPath": {
+          "type": "string",
+          "default": "",
+          "scope": "application",
+          "description": "Optional absolute path to a VAY cli.mjs. Empty uses the bundled compiler."
+        },
+        "vayStudio.codexPath": {
+          "type": "string",
+          "default": "codex",
+          "scope": "application",
+          "description": "Codex CLI executable. On Windows supply the native .exe if Codex is installed as a shell shim."
+        },
+        "vayStudio.claudePath": {
+          "type": "string",
+          "default": "claude",
+          "scope": "application",
+          "description": "Claude Code CLI executable."
+        }
+      }
+    },
+    "debuggers": [
+      {
+        "type": "vay",
+        "label": "VAY Studio",
+        "languages": [
+          "vay"
+        ],
+        "initialConfigurations": [
+          {
+            "type": "vay",
+            "request": "launch",
+            "name": "VAY: Build and Preview",
+            "program": "${file}",
+            "mode": "preview"
+          },
+          {
+            "type": "vay",
+            "request": "launch",
+            "name": "VAY: Trace VM Function",
+            "program": "${file}",
+            "mode": "vm",
+            "function": 0,
+            "input": 0
+          }
+        ],
+        "configurationSnippets": [
+          {
+            "label": "VAY: Build and Preview",
+            "description": "Run the strict VAY build and open the HTML output",
+            "body": {
+              "type": "vay",
+              "request": "launch",
+              "name": "VAY: Build and Preview",
+              "program": "${file}",
+              "mode": "preview"
+            }
+          },
+          {
+            "label": "VAY: Trace VM Function",
+            "description": "Step through a VAY integer VM function",
+            "body": {
+              "type": "vay",
+              "request": "launch",
+              "name": "VAY: Trace VM Function",
+              "program": "${file}",
+              "mode": "vm",
+              "function": 0,
+              "input": 0
+            }
+          }
+        ],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "Path to a VAY entry file."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "preview",
+                  "vm"
+                ],
+                "default": "preview",
+                "description": "Web preview or VM trace."
+              },
+              "function": {
+                "type": "integer",
+                "minimum": 0,
+                "default": 0,
+                "description": "Zero-based VM function index."
+              },
+              "input": {
+                "type": "integer",
+                "default": 0,
+                "description": "Integer input passed to the function."
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

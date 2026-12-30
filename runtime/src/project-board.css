@@ -1,0 +1,296 @@
+/* Optional base layout for the XTY board runtime. */
+@layer xty-widgets {
+  .xty-board {
+    --x-frame-fill: #edf1eb;
+    --x-frame-line: #e0e7dd;
+    --ink: #1d3029;
+    --muted: #56695f;
+    --line: #dde3db;
+    --mint: #daeae0;
+    --primary: #245745;
+  }
+  .xty-board .board {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr));
+    gap: 12px;
+  }
+  .xty-board .lane {
+    min-width: 0;
+    background: var(--x-frame-fill,#fff);
+    border: 1px solid var(--x-frame-line,#dde3db);
+    border-radius: 12px;
+    --x-frame-fill: #edf1eb;
+    --x-frame-line: #e0e7dd;
+    padding: 9px;
+    height: 100%;
+  }
+  .xty-board .lane[data-drop=true] {
+    outline: 2px solid #3c866d;
+    outline-offset: 1px;
+  }
+  .xty-board .lane-head, .xty-board .lane-heading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .xty-board .lane-head {
+    justify-content: space-between;
+    padding: 2px 2px 8px;
+  }
+  .xty-board .lane-title {
+    font-size: 12px;
+  }
+  .xty-board .lane-count {
+    font-size: 10px;
+    color: var(--muted);
+    background: #fff9;
+    border-radius: 9px;
+    padding: 1px 5px;
+  }
+  .xty-board .lane-add {
+    border: 1px solid transparent;
+    background: transparent;
+    color: #3e6153;
+    border-radius: 6px;
+    padding: 0;
+    width: 26px;
+    min-height: 24px;
+    font-size: 16px;
+  }
+  .xty-board .lane-add:hover {
+    background: white;
+    border-color: #dfe7dc;
+  }
+  .xty-board .cards {
+    display: grid;
+    gap: 8px;
+    min-height: 88px;
+    align-content: start;
+  }
+  .xty-board .card {
+    min-width: 0;
+    padding: 6px;
+    background: white;
+    border: 1px solid #dfe6dc;
+    border-radius: 9px;
+    box-shadow: 0 1px 2px #2546350b;
+  }
+  .xty-board .card[data-before=true] {
+    box-shadow: 0-3px #4e967d;
+  }
+  .xty-board .card[data-dragging=true] {
+    opacity: .4;
+  }
+  .xty-board .shot-thumb {
+    aspect-ratio: 2.08;
+    border-radius: 6px;
+    background: #d8e6db var(--shot,none) center/cover no-repeat;
+    position: relative;
+  }
+  .xty-board .shot-thumb.is-blank {
+    background: linear-gradient(125deg,#d9e7da,#bacdc4);
+  }
+  .xty-board .shot-code {
+    display: inline-block;
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    padding: 2px 6px;
+    background: #182d25df;
+    border-radius: 4px;
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: .05em;
+  }
+  .xty-board .shot-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 7px 2px 2px;
+  }
+  .xty-board .open-shot {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    min-height: 34px;
+    padding: 0 2px;
+    border: 0;
+    color: var(--ink);
+    background: transparent;
+    border-radius: 4px;
+  }
+  .xty-board .open-shot:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .xty-board .open-shot strong {
+    display: block;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .xty-board .open-shot small {
+    color: var(--muted);
+    font-size: 10px;
+    display: block;
+    margin-top: 1px;
+  }
+  .xty-board .grip {
+    touch-action: none;
+    cursor: grab;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    width: 28px;
+    min-height: 30px;
+    background: transparent;
+    color: #557365;
+    display: grid;
+    place-items: center;
+    padding: 0;
+  }
+  .xty-board .grip::before {
+    content: "";
+    width: 12px;
+    height: 17px;
+    background: radial-gradient(circle,#698678 1.15px,transparent 1.4px)0 0/6px 5px;
+  }
+  .xty-board .grip:hover {
+    background: var(--mint);
+  }
+  .xty-board .empty {
+    padding: 18px 4px;
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .xty-board .list {
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: white;
+    overflow-x: auto;
+  }
+  .xty-board .list-table {
+    width: 100%;
+    min-width: 490px;
+    border-collapse: collapse;
+    text-align: start;
+    font-size: 12px;
+  }
+  .xty-board .list-table :is(th,td) {
+    text-align: start;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+  }
+  .xty-board .list-table thead {
+    background: #edf1eb;
+  }
+  .xty-board .list-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .xty-board .list-table button {
+    min-height: 27px;
+  }
+  .xty-board .status-tag {
+    background: var(--mint);
+    color: var(--primary);
+    padding: 3px 6px;
+    border-radius: 5px;
+    display: inline-block;
+    font-size: 10px;
+  }
+  .xty-board [hidden] {
+    display: none !important;
+  }
+  .xty-board dialog {
+    width: min(440px,calc(100% - 24px));
+    border: 1px solid #d2e0d4;
+    color: var(--ink);
+    background: #fafcf9;
+    border-radius: 14px;
+    padding: 15px;
+  }
+  .xty-board dialog::backdrop {
+    background: #172c258e;
+    backdrop-filter: blur(3px);
+  }
+  .xty-board .editor {
+    display: grid;
+    gap: 10px;
+  }
+  .xty-board .editor header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+  }
+  .xty-board .editor h2 {
+    font-family: Georgia,serif;
+    font-size: 27px;
+    font-weight: 500;
+    margin: 0;
+  }
+  .xty-board .editor label {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    font-size: 11px;
+    font-weight: 720;
+  }
+  .xty-board .editor :is(input,textarea,select) {
+    font: inherit;
+    font-weight: 500;
+    color: var(--ink);
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 35px;
+    padding: 7px 9px;
+    width: 100%;
+  }
+  .xty-board .editor textarea {
+    resize: vertical;
+    min-height: 72px;
+  }
+  .xty-board .editor .columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+  .xty-board .editor footer {
+    display: flex;
+    gap: 7px;
+    justify-content: flex-end;
+  }
+  .xty-board .toast {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    position: fixed;
+    right: 14px;
+    bottom: 14px;
+    z-index: 12;
+    background: #17392c;
+    color: white;
+    padding: 8px 11px;
+    border-radius: 7px;
+    font-size: 12px;
+  }
+  .xty-board .toast button {
+    min-height: 26px;
+    padding: 3px 6px;
+    border: 1px solid #8da99c;
+    color: white;
+    background: transparent;
+    border-radius: 4px;
+    font-size: 10px;
+  }
+  .xty-board .editor-preview {
+    aspect-ratio: 2.65;
+  }
+  @media (width <= 560px) {
+    .xty-board .board {
+      grid-template-columns: 1fr;
+      gap: 11px;
+    }
+  }
+}

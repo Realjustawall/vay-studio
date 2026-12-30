@@ -1,0 +1,2207 @@
+[
+  {
+    "id": 2,
+    "mnemonic": "Nm",
+    "operands": [
+      "int",
+      "step",
+      "step",
+      "int"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 3,
+    "mnemonic": "T",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 4,
+    "mnemonic": "N",
+    "operands": [
+      "int"
+    ],
+    "arity": 1,
+    "returns": "number",
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 5,
+    "mnemonic": "I",
+    "operands": [
+      "int"
+    ],
+    "arity": 1,
+    "returns": "number",
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 6,
+    "mnemonic": "V",
+    "operands": [
+      "number"
+    ],
+    "arity": 1,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 7,
+    "mnemonic": "C",
+    "operands": [
+      "number",
+      "number",
+      "number",
+      "operation"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 8,
+    "mnemonic": "P",
+    "operands": [],
+    "arity": 0,
+    "returns": "list",
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 9,
+    "mnemonic": "S",
+    "operands": [],
+    "arity": 0,
+    "returns": "string",
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 10,
+    "mnemonic": "L",
+    "operands": [
+      "list",
+      "string"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 11,
+    "mnemonic": "B",
+    "operands": [
+      "number",
+      "int",
+      "mode"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.1"
+  },
+  {
+    "id": 14,
+    "mnemonic": "A",
+    "operands": [
+      "identity"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "first",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.2"
+  },
+  {
+    "id": 15,
+    "mnemonic": "G",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.2"
+  },
+  {
+    "id": 16,
+    "mnemonic": "Q",
+    "operands": [
+      "slot"
+    ],
+    "arity": 1,
+    "returns": "list",
+    "placement": "identified",
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.2"
+  },
+  {
+    "id": 17,
+    "mnemonic": "K",
+    "operands": [
+      "slot",
+      "quantity"
+    ],
+    "arity": 2,
+    "returns": "stock",
+    "placement": "identified",
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.2"
+  },
+  {
+    "id": 18,
+    "mnemonic": "W",
+    "operands": [
+      "stock",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.2"
+  },
+  {
+    "id": 19,
+    "mnemonic": "M",
+    "operands": [
+      "stock",
+      "step",
+      "mode",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.2"
+  },
+  {
+    "id": 22,
+    "mnemonic": "D",
+    "operands": [
+      "int",
+      "text"
+    ],
+    "arity": 2,
+    "returns": "decimal-input",
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 23,
+    "mnemonic": "Y",
+    "operands": [
+      "int"
+    ],
+    "arity": 1,
+    "returns": "decimal",
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 24,
+    "mnemonic": "F",
+    "operands": [
+      "display-decimal",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 25,
+    "mnemonic": "H",
+    "operands": [
+      "decimal-value",
+      "decimal-value",
+      "decimal",
+      "operation"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 26,
+    "mnemonic": "J",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 27,
+    "mnemonic": "E",
+    "operands": [
+      "slot",
+      "quantity"
+    ],
+    "arity": 2,
+    "returns": "savings",
+    "placement": "identified",
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 28,
+    "mnemonic": "R",
+    "operands": [
+      "savings",
+      "decimal-value",
+      "mode",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 29,
+    "mnemonic": "U",
+    "operands": [
+      "savings",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "storage",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.3"
+  },
+  {
+    "id": 30,
+    "mnemonic": "Fn",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "function",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 31,
+    "mnemonic": "Pa",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "push",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 32,
+    "mnemonic": "Im",
+    "operands": [
+      "int"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "push",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 33,
+    "mnemonic": "Ld",
+    "operands": [
+      "number"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "push",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 34,
+    "mnemonic": "Op",
+    "operands": [
+      "vm-operation"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "binary",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 35,
+    "mnemonic": "Se",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "select",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 36,
+    "mnemonic": "Ca",
+    "operands": [
+      "function"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "unary",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 37,
+    "mnemonic": "Rp",
+    "operands": [
+      "function",
+      "iterations"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "unary",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 38,
+    "mnemonic": "Re",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "return",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 39,
+    "mnemonic": "Ev",
+    "operands": [
+      "function",
+      "number",
+      "number",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 40,
+    "mnemonic": "Dv",
+    "operands": [
+      "function",
+      "number",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 41,
+    "mnemonic": "Th",
+    "operands": [
+      "palette",
+      "layout",
+      "density",
+      "appearance"
+    ],
+    "arity": 4,
+    "returns": null,
+    "placement": "theme",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 42,
+    "mnemonic": "Gr",
+    "operands": [
+      "group"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 43,
+    "mnemonic": "Ge",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "close-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 44,
+    "mnemonic": "Tx",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 45,
+    "mnemonic": "Md",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 46,
+    "mnemonic": "Pr",
+    "operands": [
+      "number",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 47,
+    "mnemonic": "Rc",
+    "operands": [
+      "identity",
+      "number"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "host",
+    "capability": "host-extension",
+    "platforms": [
+      "react-host"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 48,
+    "mnemonic": "Ax",
+    "operands": [
+      "identity",
+      "number",
+      "number",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "host",
+    "capability": "host-extension",
+    "platforms": [
+      "react-host"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 49,
+    "mnemonic": "Br",
+    "operands": [
+      "function",
+      "function"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "binary",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 50,
+    "mnemonic": "Wh",
+    "operands": [
+      "function",
+      "function",
+      "iterations"
+    ],
+    "arity": 3,
+    "returns": null,
+    "placement": "unary",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 51,
+    "mnemonic": "In",
+    "operands": [
+      "int",
+      "text"
+    ],
+    "arity": 2,
+    "returns": "number",
+    "parent": "A",
+    "children": [],
+    "effect": "state",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 52,
+    "mnemonic": "Hd",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 53,
+    "mnemonic": "Ch",
+    "operands": [
+      "function",
+      "number",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 54,
+    "mnemonic": "Mt",
+    "operands": [
+      "number",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 55,
+    "mnemonic": "Tb",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "file",
+    "capability": "file-picker",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 56,
+    "mnemonic": "Ln",
+    "operands": [
+      "identity",
+      "direction"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "locale",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 57,
+    "mnemonic": "Sp",
+    "operands": [
+      "split-share",
+      "mode"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 58,
+    "mnemonic": "Sr",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "separator",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 59,
+    "mnemonic": "Fb",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "folder",
+    "capability": "folder-picker",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 60,
+    "mnemonic": "Ms",
+    "operands": [
+      "text",
+      "text",
+      "media-art"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "media",
+    "capability": "media-local",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 61,
+    "mnemonic": "Db",
+    "operands": [
+      "slot",
+      "schema"
+    ],
+    "arity": 2,
+    "returns": "table",
+    "placement": "identified",
+    "parent": "A",
+    "children": [],
+    "effect": "records",
+    "capability": "table-store",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 62,
+    "mnemonic": "Ed",
+    "operands": [
+      "table",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 63,
+    "mnemonic": "Al",
+    "operands": [
+      "numeric-table",
+      "record-number",
+      "int",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 64,
+    "mnemonic": "Vm",
+    "operands": [
+      "function",
+      "number",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 65,
+    "mnemonic": "Ic",
+    "operands": [
+      "icon",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 66,
+    "mnemonic": "Hi",
+    "operands": [
+      "icon",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 67,
+    "mnemonic": "Sb",
+    "operands": [
+      "tone",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 68,
+    "mnemonic": "Dc",
+    "operands": [
+      "icon",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.4"
+  },
+  {
+    "id": 69,
+    "mnemonic": "Ty",
+    "operands": [
+      "font-profile"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "typography",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.5"
+  },
+  {
+    "id": 70,
+    "mnemonic": "Ag",
+    "operands": [
+      "grid-minimum",
+      "grid-columns"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.5"
+  },
+  {
+    "id": 71,
+    "mnemonic": "Mx",
+    "operands": [
+      "matrix-dimension",
+      "compute-engine",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "compute",
+    "capability": "local-compute",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.5"
+  },
+  {
+    "id": 72,
+    "mnemonic": "Li",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.5"
+  },
+  {
+    "id": 73,
+    "mnemonic": "Kb",
+    "operands": [
+      "slot",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "placement": "identified",
+    "parent": "A",
+    "children": [],
+    "effect": "board",
+    "capability": "local-storage",
+    "platforms": [
+      "web",
+      "react-host"
+    ],
+    "since": "0.6"
+  },
+  {
+    "id": 74,
+    "mnemonic": "Pn",
+    "operands": [
+      "icon",
+      "tone",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.7"
+  },
+  {
+    "id": 75,
+    "mnemonic": "Bg",
+    "operands": [
+      "tone",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.7"
+  },
+  {
+    "id": 76,
+    "mnemonic": "Bt",
+    "operands": [
+      "icon",
+      "link-variant",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.7"
+  },
+  {
+    "id": 77,
+    "mnemonic": "Ts",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.7"
+  },
+  {
+    "id": 78,
+    "mnemonic": "Ta",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "tab-separator",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.7"
+  },
+  {
+    "id": 79,
+    "mnemonic": "Nv",
+    "operands": [
+      "nav-position",
+      "nav-mode",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "placement": "navigation",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.8"
+  },
+  {
+    "id": 80,
+    "mnemonic": "Nl",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "navigation-mark",
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.8"
+  },
+  {
+    "id": 81,
+    "mnemonic": "Tf",
+    "operands": [
+      "text",
+      "font-weight",
+      "font-weight"
+    ],
+    "arity": 3,
+    "returns": null,
+    "placement": "direct-font",
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.8"
+  },
+  {
+    "id": 82,
+    "mnemonic": "Pi",
+    "operands": [
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.8"
+  },
+  {
+    "id": 83,
+    "mnemonic": "Av",
+    "operands": [
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.8"
+  },
+  {
+    "id": 84,
+    "mnemonic": "Ni",
+    "operands": [
+      "icon",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "navigation-mark",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.8"
+  },
+  {
+    "id": 85,
+    "mnemonic": "Mu",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "placement": "audio-library",
+    "parent": "A",
+    "children": [],
+    "effect": "music",
+    "capability": "media-local",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.9"
+  },
+  {
+    "id": 86,
+    "mnemonic": "Tr",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 5,
+    "returns": null,
+    "placement": "audio-track",
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.9"
+  },
+  {
+    "id": 87,
+    "mnemonic": "Ux",
+    "operands": [
+      "ui-size",
+      "ui-size",
+      "text",
+      "percent"
+    ],
+    "arity": 4,
+    "returns": null,
+    "placement": "ui-surface",
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.9"
+  },
+  {
+    "id": 88,
+    "mnemonic": "Px",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "audio-position",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web"
+    ],
+    "since": "0.9"
+  },
+  {
+    "id": 89,
+    "mnemonic": "Pc",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "audio-controls",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web"
+    ],
+    "since": "0.9"
+  },
+  {
+    "id": 90,
+    "mnemonic": "Cn",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "canvas",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.10"
+  },
+  {
+    "id": 91,
+    "mnemonic": "Bx",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.10"
+  },
+  {
+    "id": 92,
+    "mnemonic": "El",
+    "operands": [
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.10"
+  },
+  {
+    "id": 93,
+    "mnemonic": "Cs",
+    "operands": [
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "placement": "style-rule",
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.10"
+  },
+  {
+    "id": 94,
+    "mnemonic": "Kf",
+    "operands": [
+      "text",
+      "percent",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "placement": "style-rule",
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.10"
+  },
+  {
+    "id": 95,
+    "mnemonic": "Ys",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "web-module",
+    "parent": "A",
+    "children": [],
+    "effect": "module",
+    "capability": "web-modules",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.11"
+  },
+  {
+    "id": 96,
+    "mnemonic": "Yj",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "web-module",
+    "parent": "A",
+    "children": [],
+    "effect": "module",
+    "capability": "web-modules",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.11"
+  },
+  {
+    "id": 97,
+    "mnemonic": "Yo",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "placement": "web-module",
+    "parent": "A",
+    "children": [],
+    "effect": "module",
+    "capability": "web-modules",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.11"
+  },
+  {
+    "id": 98,
+    "mnemonic": "Bu",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.11"
+  },
+  {
+    "id": 99,
+    "mnemonic": "Fd",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.11"
+  },
+  {
+    "id": 100,
+    "mnemonic": "Ot",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.11"
+  },
+  {
+    "id": 101,
+    "mnemonic": "An",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.14"
+  },
+  {
+    "id": 102,
+    "mnemonic": "Ct",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 5,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "assets",
+    "capability": "program-assets",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.15"
+  },
+  {
+    "id": 103,
+    "mnemonic": "Pv",
+    "operands": [
+      "text",
+      "text"
+    ],
+    "arity": 2,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "preview",
+    "capability": "file-picker",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.15"
+  },
+  {
+    "id": 104,
+    "mnemonic": "Iu",
+    "operands": [
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "placement": "ui-state",
+    "parent": "A",
+    "children": [],
+    "effect": "interaction",
+    "capability": "ui-interaction",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.16"
+  },
+  {
+    "id": 105,
+    "mnemonic": "Ib",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "interaction",
+    "capability": "ui-interaction",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.16"
+  },
+  {
+    "id": 106,
+    "mnemonic": "Ig",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "interaction",
+    "capability": "ui-interaction",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.16"
+  },
+  {
+    "id": 107,
+    "mnemonic": "Id",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "placement": "open-group",
+    "parent": "A",
+    "children": [],
+    "effect": "interaction",
+    "capability": "ui-interaction",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.16"
+  },
+  {
+    "id": 108,
+    "mnemonic": "Io",
+    "operands": [
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "interaction",
+    "capability": "ui-interaction",
+    "platforms": [
+      "web"
+    ],
+    "since": "0.16"
+  },
+  {
+    "id": 109,
+    "mnemonic": "Ad",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 5,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "deck",
+    "capability": "audio-deck",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "since": "0.17"
+  },
+  {
+    "id": 110,
+    "mnemonic": "Ix",
+    "operands": [
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 3,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.18"
+  },
+  {
+    "id": 111,
+    "mnemonic": "Bi",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "icon-presentation"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "none",
+    "capability": null,
+    "platforms": [
+      "web",
+      "windows",
+      "android"
+    ],
+    "since": "0.18"
+  },
+  {
+    "id": 112,
+    "mnemonic": "Ak",
+    "operands": [],
+    "arity": 0,
+    "returns": null,
+    "placement": "ui-state",
+    "parent": "A",
+    "children": [],
+    "effect": "deck",
+    "capability": "audio-deck",
+    "platforms": [
+      "web",
+      "android"
+    ],
+    "since": "0.18"
+  },
+  {
+    "id": 113,
+    "mnemonic": "Ya",
+    "operands": [
+      "text"
+    ],
+    "arity": 1,
+    "returns": null,
+    "placement": "web-module",
+    "parent": "A",
+    "children": [],
+    "effect": "module",
+    "capability": "web-modules",
+    "platforms": [
+      "web",
+      "linux"
+    ],
+    "since": "0.19"
+  },
+  {
+    "id": 114,
+    "mnemonic": "Zr",
+    "operands": [
+      "text",
+      "text",
+      "text",
+      "text"
+    ],
+    "arity": 4,
+    "returns": null,
+    "parent": "A",
+    "children": [],
+    "effect": "scene",
+    "capability": "scene-3d",
+    "platforms": [
+      "web",
+      "linux"
+    ],
+    "since": "0.19"
+  }
+]

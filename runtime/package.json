@@ -1,0 +1,27 @@
+{
+  "name": "the-vay",
+  "version": "0.22.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "vay": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test:board": "node tests/board-browser.mjs",
+    "test:navigation": "node tests/navigation-browser.mjs"
+  },
+  "dependencies": {
+    "css-tree": "3.1.0",
+    "esbuild": "0.25.12",
+    "react": "19.2.7",
+    "react-dom": "19.2.7"
+  },
+  "devDependencies": {
+    "playwright-core": "1.62.0"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  }
+}

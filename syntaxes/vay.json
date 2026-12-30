@@ -1,0 +1,10 @@
+{
+  "scopeName": "source.vay",
+  "patterns": [
+    { "match": "@[A-Z]\\.|![a-z]+", "name": "keyword.control.vay" },
+    { "begin": "\"", "end": "\"", "name": "string.quoted.double.vay", "patterns": [{ "match": "\\\\.", "name": "constant.character.escape.vay" }] },
+    { "match": "\\b[A-Z][a-z]?(?=\\s*\\{)", "name": "support.function.vay" },
+    { "match": "(?<![\\w])-?\\d+\\b", "name": "constant.numeric.vay" },
+    { "match": "[{},]", "name": "punctuation.separator.vay" }
+  ]
+}

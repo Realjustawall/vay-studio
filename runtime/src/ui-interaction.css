@@ -1,0 +1,64 @@
+[data-xty-when][hidden] { display:none !important; }
+button[data-xty-set][aria-pressed="true"] { font-weight:650; }
+.xny-interaction-dialog {
+  color:var(--xny-ink,#202522);
+  background:var(--xny-paper,#fff);
+  border:1px solid var(--xny-line,#d4d7d4);
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+.xny-interaction-dialog::backdrop { background:rgb(8 15 24 / .56); }
+.xny-interaction-dialog:is([data-edge="left"],[data-edge="right"]) {
+  width:min(34rem,100vw);
+  max-width:none;
+  height:100dvh;
+  max-height:100dvh;
+  margin:0;
+  inset-block:0;
+}
+.xny-interaction-dialog[data-edge="left"] { left:0; right:auto; --xny-enter:-100%; }
+.xny-interaction-dialog[data-edge="right"] { right:0; left:auto; --xny-enter:100%; }
+.xny-interaction-dialog[data-edge="bottom"] {
+  width:min(48rem,100vw);
+  max-width:100%;
+  max-height:90dvh;
+  margin:auto auto 0;
+  border-radius:.9rem .9rem 0 0;
+}
+.xny-interaction-dialog[data-edge="center"] { width:min(35rem,calc(100vw - 2rem)); max-height:88dvh; border-radius:.65rem; }
+.xny-interaction-dialog:open { animation:xny-dialog-in 185ms cubic-bezier(.15,.72,.24,1) both; }
+.xny-interaction-dialog > header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.65rem;
+  padding:clamp(.9rem,3vw,1.35rem);
+  border-bottom:1px solid var(--xny-line,#d4d7d4);
+  position:sticky;
+  inset-block-start:0;
+  background:inherit;
+  z-index:1;
+}
+.xny-interaction-dialog > header h2 { font-size:clamp(1.05rem,3vw,1.45rem); line-height:1.15; margin:0; }
+.xny-interaction-dialog [data-xty-close] {
+  flex:none;
+  display:grid;
+  place-items:center;
+  color:inherit;
+  background:transparent;
+  border:1px solid var(--xny-line,#d4d7d4);
+  border-radius:.3rem;
+  inline-size:2.55rem;
+  min-block-size:2.55rem;
+  padding:0;
+  font-size:1.5rem;
+  line-height:1;
+}
+.xny-interaction-dialog > :not(header) { margin:clamp(.9rem,3vw,1.35rem); }
+@keyframes xny-dialog-in {
+  from { opacity:.4; transform:translateX(var(--xny-enter,0)) translateY(var(--xny-lift,0)); }
+  to { opacity:1; transform:none; }
+}
+.xny-interaction-dialog[data-edge="bottom"] { --xny-lift:100%; }
+@media (prefers-reduced-motion:reduce) { .xny-interaction-dialog:open { animation:none; } }

@@ -1,0 +1,14 @@
+.git/**
+.vscode/**
+.vscodeignore
+test/**
+scripts/**
+*.vsix
+**/*.log
+**/.toolchain/**
+**/*.p12
+**/*.keystore
+runtime/docs/**
+runtime/tools/**
+runtime/STATUS.md
+runtime/README.md

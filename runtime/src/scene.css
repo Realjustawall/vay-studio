@@ -1,0 +1,10 @@
+.xny-3d-scene {
+  display:block;
+  inline-size:100%;
+  aspect-ratio:4/3;
+  min-inline-size:0;
+  touch-action:pan-y;
+  cursor:grab;
+}
+.xny-3d-scene:active { cursor:grabbing; }
+.xny-3d-scene:focus-visible { outline:2px solid var(--xny-focus,#9ff0e5); outline-offset:-3px; }

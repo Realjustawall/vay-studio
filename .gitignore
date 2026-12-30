@@ -1,0 +1,7 @@
+node_modules/
+.toolchain/
+dist/
+*.vsix
+__pycache__/
+*.p12
+*.keystore

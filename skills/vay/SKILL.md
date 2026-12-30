@@ -1,0 +1,28 @@
+---
+name: vay
+description: Author, explain, check, and build VAY 0.22 programs, components, styles, scripts, motion, and model-token representations. Use when a request concerns a VAY file or the VAY toolchain.
+---
+
+# VAY 0.22
+
+Use the shortest correct source. Preserve existing app identity, storage slots, register references, target, and companion-file suffixes.
+
+1. Prefer one `.vay` file with built-in instructions. Use companions only for behavior that requires them or when the project already uses them. Never invent instruction names, operand types, or integer mode values.
+2. Read [grammar and opcode tables](references/spec/grammar.md) for unfamiliar instructions. Check the [project contract](references/specification/VAY_PROJECT.md) before introducing companions, imports, or legacy migrations.
+3. Check with `node cli.mjs check app.vay --policy strict`. Build with `node cli.mjs build app.vay --target web --policy strict`. For source/binary/model equivalence, run `node cli.mjs test app.vay`.
+4. Report a platform feature only after checking its target contract. Authored scripts require web. Keep compatibility with existing binary opcodes and vocabulary IDs.
+
+## Compact reference
+
+- Start an entry with `@A.`. Write `Mnemonic{operands}` with JSON strings and signed integer operands. Instructions can be separated by newlines. Preceding register allocation order determines zero-based references.
+- `@A.T{"Hello, world!"}` displays a heading. `@A.Nm{0,1,1,0}` is a counter. `@A.N{10}V{0}` displays register zero. `Ln{"fa-ir",1}` supplies the HTML language and RTL direction.
+- `.vay` is an entry; `.vayc` is style; `.vays` is script; `.vaya` is motion; `.vaylib` is a component library; `.vayjslib` is a JavaScript library manifest; `.vayb` is binary.
+- Use `Th` and `Ty` for built-in visual themes and typography. `node cli.mjs themes <query>` and `node cli.mjs icons <pack> <query>` return real values.
+- Use the native model-token vocabulary only when the target model and decoder use it. Standard API models receive compact VAY source.
+
+## Reference routing
+
+- [Compiler and targets](references/compiler.md), [verification status](references/verification.md), [vocabulary](references/spec/vocabulary.json).
+- UI and assets: [authoring](references/specification/UI_AUTHORING.md), [components](references/specification/COMPONENTS.md), [design library](references/specification/DESIGN_LIBRARY.md), [interaction](references/specification/UI_INTERACTION.md), [canvas](references/specification/CANVAS_VISUALS.md), [navigation](references/specification/NAVIGATION_ASSETS.md).
+- Companions: [compact forms](references/specification/COMPACT_COMPANIONS.md), [CSS](references/specification/EMBEDDED_CSS.md), [motion and libraries](references/specification/ANIMATION_LIBRARIES_LINUX.md).
+- Data and behavior: [records](references/specification/RECORDS.md), [dataflow](references/specification/DATAFLOW.md), [virtual lists](references/specification/VIRTUAL_UI.md), [audio](references/specification/AUDIO_DECK.md), [VM debugger](references/specification/VM_DEBUG.md), [execution semantics](references/specification/SEMANTICS.md).

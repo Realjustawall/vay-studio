@@ -1,0 +1,15 @@
+.xny-canvas {
+  color-scheme:light;
+  --xny-paper:#f6f3eb;
+  --xny-ink:#25312c;
+  --xny-line:#d0d5c9;
+  --xny-panel:#fcfaf5;
+  --xny-subtle:#52645b;
+  --xny-focus:#28604c;
+  background:var(--xny-paper);
+  color:var(--xny-ink);
+}
+.xny-canvas :where(button,input,select,a):focus-visible {
+  outline:2px solid var(--xny-focus);
+  outline-offset:3px;
+}

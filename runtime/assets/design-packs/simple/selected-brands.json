@@ -1,0 +1,118 @@
+[
+  {
+    "title": ".NET",
+    "slug": "dotnet",
+    "hex": "512BD4",
+    "source": "https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/logo/dotnet-logo.svg",
+    "guidelines": "https://github.com/dotnet/brand/blob/c7d0f51b8ec59531332d05fb27a5b758a7a3d689/dotnet-styleGuide-2024.pdf",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "ActivityPub",
+    "slug": "activitypub",
+    "hex": "F1007E",
+    "source": "https://activitypub.rocks",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "Ada",
+    "slug": "ada",
+    "hex": "000000",
+    "source": "https://ada-lang-io.github.io/ada-logo-editor/",
+    "guidelines": "https://blog.adacore.com/our-contribution-to-the-ada-logo-discussion",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "Aspire",
+    "slug": "aspire",
+    "hex": "7455DD",
+    "source": "https://github.com/microsoft/aspire-brand/blob/f9eb464dec47870de23d55dd7b3c00d39122813d/logo/developer-tools/aspire-plain.svg",
+    "guidelines": "https://github.com/microsoft/aspire-brand/tree/main/logo/developer-tools#developer-icon-usage-permission",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "Codeberg",
+    "slug": "codeberg",
+    "hex": "2185D0",
+    "source": "https://codeberg.org/Codeberg/Design/src/commit/ac514aa9aaa2457d4af3c3e13df3ab136d22a49a/logo/special/codeberg-logo_special_fake-transaprency.svg",
+    "guidelines": "https://codeberg.org/Codeberg/Design",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "GNU social",
+    "slug": "gnusocial",
+    "hex": "A22430",
+    "source": "https://www.gnu.org/graphics/social.html",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "gulp",
+    "slug": "gulp",
+    "hex": "CF4647",
+    "source": "https://github.com/gulpjs/artwork/blob/4e14158817ac88e9a5c02b3b307e6f630fe222fb/gulp-white-text.svg",
+    "guidelines": "https://github.com/gulpjs/artwork",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "Hashcat",
+    "slug": "hashcat",
+    "hex": "FFFFFF",
+    "source": "https://hashcat.net/s/i/hashcat-icon.png",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "Liberapay",
+    "slug": "liberapay",
+    "hex": "F6C915",
+    "source": "https://en.liberapay.com/about/logos",
+    "guidelines": "https://en.liberapay.com/about/logos",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "Markdown",
+    "slug": "markdown",
+    "hex": "000000",
+    "source": "https://github.com/dcurtis/markdown-mark/tree/360a3657fef7f6ad0b303296a95ad52985caa0d3",
+    "guidelines": "https://github.com/dcurtis/markdown-mark",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "Simple Icons",
+    "slug": "simpleicons",
+    "hex": "111111",
+    "source": "https://simpleicons.org",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  },
+  {
+    "title": "SourceHut",
+    "slug": "sourcehut",
+    "hex": "000000",
+    "source": "https://sourcehut.org/logo/",
+    "guidelines": "https://sourcehut.org/logo/",
+    "license": {
+      "type": "CC0-1.0"
+    }
+  }
+]

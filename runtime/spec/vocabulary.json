@@ -1,0 +1,452 @@
+{
+  "version": 19,
+  "resourceFormat": 1,
+  "mixedResourceFormat": 2,
+  "pad": 21,
+  "root": 0,
+  "end": 1,
+  "wide": 12,
+  "textEnd": 13,
+  "shortBase": 32,
+  "byteBase": 256,
+  "size": 512,
+  "resourceLimit": 480,
+  "opcodes": [
+    {
+      "id": 2,
+      "mnemonic": "Nm"
+    },
+    {
+      "id": 3,
+      "mnemonic": "T"
+    },
+    {
+      "id": 4,
+      "mnemonic": "N"
+    },
+    {
+      "id": 5,
+      "mnemonic": "I"
+    },
+    {
+      "id": 6,
+      "mnemonic": "V"
+    },
+    {
+      "id": 7,
+      "mnemonic": "C"
+    },
+    {
+      "id": 8,
+      "mnemonic": "P"
+    },
+    {
+      "id": 9,
+      "mnemonic": "S"
+    },
+    {
+      "id": 10,
+      "mnemonic": "L"
+    },
+    {
+      "id": 11,
+      "mnemonic": "B"
+    },
+    {
+      "id": 14,
+      "mnemonic": "A"
+    },
+    {
+      "id": 15,
+      "mnemonic": "G"
+    },
+    {
+      "id": 16,
+      "mnemonic": "Q"
+    },
+    {
+      "id": 17,
+      "mnemonic": "K"
+    },
+    {
+      "id": 18,
+      "mnemonic": "W"
+    },
+    {
+      "id": 19,
+      "mnemonic": "M"
+    },
+    {
+      "id": 22,
+      "mnemonic": "D"
+    },
+    {
+      "id": 23,
+      "mnemonic": "Y"
+    },
+    {
+      "id": 24,
+      "mnemonic": "F"
+    },
+    {
+      "id": 25,
+      "mnemonic": "H"
+    },
+    {
+      "id": 26,
+      "mnemonic": "J"
+    },
+    {
+      "id": 27,
+      "mnemonic": "E"
+    },
+    {
+      "id": 28,
+      "mnemonic": "R"
+    },
+    {
+      "id": 29,
+      "mnemonic": "U"
+    },
+    {
+      "id": 30,
+      "mnemonic": "Fn"
+    },
+    {
+      "id": 31,
+      "mnemonic": "Pa"
+    },
+    {
+      "id": 32,
+      "mnemonic": "Im"
+    },
+    {
+      "id": 33,
+      "mnemonic": "Ld"
+    },
+    {
+      "id": 34,
+      "mnemonic": "Op"
+    },
+    {
+      "id": 35,
+      "mnemonic": "Se"
+    },
+    {
+      "id": 36,
+      "mnemonic": "Ca"
+    },
+    {
+      "id": 37,
+      "mnemonic": "Rp"
+    },
+    {
+      "id": 38,
+      "mnemonic": "Re"
+    },
+    {
+      "id": 39,
+      "mnemonic": "Ev"
+    },
+    {
+      "id": 40,
+      "mnemonic": "Dv"
+    },
+    {
+      "id": 41,
+      "mnemonic": "Th"
+    },
+    {
+      "id": 42,
+      "mnemonic": "Gr"
+    },
+    {
+      "id": 43,
+      "mnemonic": "Ge"
+    },
+    {
+      "id": 44,
+      "mnemonic": "Tx"
+    },
+    {
+      "id": 45,
+      "mnemonic": "Md"
+    },
+    {
+      "id": 46,
+      "mnemonic": "Pr"
+    },
+    {
+      "id": 47,
+      "mnemonic": "Rc"
+    },
+    {
+      "id": 48,
+      "mnemonic": "Ax"
+    },
+    {
+      "id": 49,
+      "mnemonic": "Br"
+    },
+    {
+      "id": 50,
+      "mnemonic": "Wh"
+    },
+    {
+      "id": 51,
+      "mnemonic": "In"
+    },
+    {
+      "id": 52,
+      "mnemonic": "Hd"
+    },
+    {
+      "id": 53,
+      "mnemonic": "Ch"
+    },
+    {
+      "id": 54,
+      "mnemonic": "Mt"
+    },
+    {
+      "id": 55,
+      "mnemonic": "Tb"
+    },
+    {
+      "id": 56,
+      "mnemonic": "Ln"
+    },
+    {
+      "id": 57,
+      "mnemonic": "Sp"
+    },
+    {
+      "id": 58,
+      "mnemonic": "Sr"
+    },
+    {
+      "id": 59,
+      "mnemonic": "Fb"
+    },
+    {
+      "id": 60,
+      "mnemonic": "Ms"
+    },
+    {
+      "id": 61,
+      "mnemonic": "Db"
+    },
+    {
+      "id": 62,
+      "mnemonic": "Ed"
+    },
+    {
+      "id": 63,
+      "mnemonic": "Al"
+    },
+    {
+      "id": 64,
+      "mnemonic": "Vm"
+    },
+    {
+      "id": 65,
+      "mnemonic": "Ic"
+    },
+    {
+      "id": 66,
+      "mnemonic": "Hi"
+    },
+    {
+      "id": 67,
+      "mnemonic": "Sb"
+    },
+    {
+      "id": 68,
+      "mnemonic": "Dc"
+    },
+    {
+      "id": 69,
+      "mnemonic": "Ty"
+    },
+    {
+      "id": 70,
+      "mnemonic": "Ag"
+    },
+    {
+      "id": 71,
+      "mnemonic": "Mx"
+    },
+    {
+      "id": 72,
+      "mnemonic": "Li"
+    },
+    {
+      "id": 73,
+      "mnemonic": "Kb"
+    },
+    {
+      "id": 74,
+      "mnemonic": "Pn"
+    },
+    {
+      "id": 75,
+      "mnemonic": "Bg"
+    },
+    {
+      "id": 76,
+      "mnemonic": "Bt"
+    },
+    {
+      "id": 77,
+      "mnemonic": "Ts"
+    },
+    {
+      "id": 78,
+      "mnemonic": "Ta"
+    },
+    {
+      "id": 79,
+      "mnemonic": "Nv"
+    },
+    {
+      "id": 80,
+      "mnemonic": "Nl"
+    },
+    {
+      "id": 81,
+      "mnemonic": "Tf"
+    },
+    {
+      "id": 82,
+      "mnemonic": "Pi"
+    },
+    {
+      "id": 83,
+      "mnemonic": "Av"
+    },
+    {
+      "id": 84,
+      "mnemonic": "Ni"
+    },
+    {
+      "id": 85,
+      "mnemonic": "Mu"
+    },
+    {
+      "id": 86,
+      "mnemonic": "Tr"
+    },
+    {
+      "id": 87,
+      "mnemonic": "Ux"
+    },
+    {
+      "id": 88,
+      "mnemonic": "Px"
+    },
+    {
+      "id": 89,
+      "mnemonic": "Pc"
+    },
+    {
+      "id": 90,
+      "mnemonic": "Cn"
+    },
+    {
+      "id": 91,
+      "mnemonic": "Bx"
+    },
+    {
+      "id": 92,
+      "mnemonic": "El"
+    },
+    {
+      "id": 93,
+      "mnemonic": "Cs"
+    },
+    {
+      "id": 94,
+      "mnemonic": "Kf"
+    },
+    {
+      "id": 95,
+      "mnemonic": "Ys"
+    },
+    {
+      "id": 96,
+      "mnemonic": "Yj"
+    },
+    {
+      "id": 97,
+      "mnemonic": "Yo"
+    },
+    {
+      "id": 98,
+      "mnemonic": "Bu"
+    },
+    {
+      "id": 99,
+      "mnemonic": "Fd"
+    },
+    {
+      "id": 100,
+      "mnemonic": "Ot"
+    },
+    {
+      "id": 101,
+      "mnemonic": "An"
+    },
+    {
+      "id": 102,
+      "mnemonic": "Ct"
+    },
+    {
+      "id": 103,
+      "mnemonic": "Pv"
+    },
+    {
+      "id": 104,
+      "mnemonic": "Iu"
+    },
+    {
+      "id": 105,
+      "mnemonic": "Ib"
+    },
+    {
+      "id": 106,
+      "mnemonic": "Ig"
+    },
+    {
+      "id": 107,
+      "mnemonic": "Id"
+    },
+    {
+      "id": 108,
+      "mnemonic": "Io"
+    },
+    {
+      "id": 109,
+      "mnemonic": "Ad"
+    },
+    {
+      "id": 110,
+      "mnemonic": "Ix"
+    },
+    {
+      "id": 111,
+      "mnemonic": "Bi"
+    },
+    {
+      "id": 112,
+      "mnemonic": "Ak"
+    },
+    {
+      "id": 113,
+      "mnemonic": "Ya"
+    },
+    {
+      "id": 114,
+      "mnemonic": "Zr"
+    }
+  ]
+}

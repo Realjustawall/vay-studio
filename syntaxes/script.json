@@ -1,0 +1,1 @@
+{"scopeName":"source.vay-script","patterns":[{"match":"^!(?:vay|vey|xny|xty)\\b|\\b(use|from|aw|on|click|state|set|let)\\b","name":"keyword.control.vay"},{"match":"@[\\w-]+","name":"entity.name.function.vay"},{"include":"source.js"}]}

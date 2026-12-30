@@ -1,0 +1,53 @@
+:root {
+  color-scheme: dark;
+  --surface: var(--vscode-sideBar-background, #171717);
+  --ink: var(--vscode-foreground, #ececec);
+  --muted: var(--vscode-descriptionForeground, #b4b4b4);
+  --line: var(--vscode-panel-border, #383838);
+  --accent: var(--vscode-button-background, #f3f3f3);
+  --on-accent: var(--vscode-button-foreground, #191919);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; color: var(--ink); background: var(--surface); font: 13px/1.5 var(--vscode-font-family, system-ui); }
+.app { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100dvh; }
+header { display: flex; gap: 12px; align-items: center; padding: 18px 14px; border-bottom: 1px solid var(--line); }
+.mark { width: 35px; height: 35px; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); font-weight: 850; font-size: 19px; border-radius: 8px; }
+.identity { flex: 1; min-width: 0; }
+.identity strong { display: block; font-size: 14px; letter-spacing: -.02em; }
+.identity span { display: block; color: var(--muted); font-size: 11px; }
+button, select, textarea { font: inherit; }
+button, select { cursor: pointer; }
+button { color: var(--ink); border: 1px solid var(--line); background: transparent; padding: 6px 9px; border-radius: 6px; }
+:is(button, select):hover { background: var(--vscode-list-hoverBackground, #2b2b2b); }
+button:disabled { opacity: .48; cursor: default; }
+:is(button, select, textarea):focus-visible { outline: 2px solid var(--vscode-focusBorder, #adadad); outline-offset: 2px; }
+main { overflow: auto; padding: 16px 14px; }
+.welcome { padding: clamp(10px, 6vh, 58px) 2px 6px; }
+h1 { margin: 0 0 8px; font-size: clamp(22px, 8vw, 33px); line-height: 1.06; letter-spacing: -.035em; font-weight: 735; }
+.welcome p { color: var(--muted); margin: 0 0 21px; max-width: 31ch; }
+.suggestions { display: grid; gap: 6px; }
+.suggestions button { text-align: left; min-height: 34px; }
+.message { margin-bottom: 16px; }
+.message > strong { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
+.message > div { white-space: pre-wrap; overflow-wrap: anywhere; }
+.message.user > div { background: var(--vscode-editor-selectionBackground, #303030); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.message.error > div { color: var(--vscode-errorForeground, #ffaeaf); }
+.proposal { border: 1px solid var(--line); border-radius: 9px; padding: 9px; margin-top: 12px; }
+.proposal h2 { font-size: 12px; margin: 0 0 8px; }
+.files, .actions { display: flex; flex-wrap: wrap; gap: 5px; }
+.files { margin-bottom: 8px; }
+.files button { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.apply, .send { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 700; }
+.apply:hover, .send:hover { background: var(--vscode-button-hoverBackground, #dcdcdc); }
+footer { border-top: 1px solid var(--line); padding: 10px 12px 12px; }
+.options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.options > * { min-width: 0; max-width: 100%; }
+select { flex: 1 1 112px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 5px 3px; }
+form { padding: 8px; display: grid; gap: 7px; background: var(--vscode-input-background, #272727); border: 1px solid var(--line); border-radius: 9px; }
+textarea { display: block; width: 100%; min-height: 52px; max-height: 160px; resize: vertical; color: var(--ink); border: 0; background: transparent; padding: 5px; }
+.sendbar { display: flex; align-items: center; gap: 5px; justify-content: space-between; }
+.attachment { padding: 4px; font-size: 11px; border-color: transparent; }
+.attachment[aria-pressed=true] { border-color: var(--vscode-focusBorder, #adadad); }
+.send { min-width: 54px; }
+.status { min-height: 17px; color: var(--muted); margin-top: 6px; font-size: 11px; }

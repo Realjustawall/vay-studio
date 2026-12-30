@@ -1,0 +1,98 @@
+main.xny-canvas {
+  --x-kit-paper:#f4f3ea;
+  --x-kit-panel:#fcfbf5;
+  --x-kit-ink:#202720;
+  --x-kit-muted:#525b4f;
+  --x-kit-line:#d5d9cd;
+  --x-kit-well:#eeefe6;
+  --x-kit-accent:#315747;
+  --x-kit-radius:.28rem;
+  background:var(--x-kit-paper);
+  color:var(--x-kit-ink);
+  font-family: "XNY Authored", "XNY Text", system-ui, sans-serif;
+}
+main.xny-canvas[data-appearance="2"] {
+  --x-kit-paper:#202722;
+  --x-kit-panel:#28312a;
+  --x-kit-ink:#f3f3e7;
+  --x-kit-muted:#bfccbc;
+  --x-kit-line:#465447;
+  --x-kit-well:#334036;
+  --x-kit-accent:#b8e3c9;
+}
+main.xny-canvas:has(.xny-nav-shell) :is(.xny-nav-bar,.xny-nav-full) {
+  --studio-panel:var(--x-kit-panel);
+  --studio-line:var(--x-kit-line);
+  --studio-soft:var(--x-kit-well);
+  --surface:var(--x-kit-panel);
+  --ink:var(--x-kit-ink);
+  --muted:var(--x-kit-muted);
+  color:var(--x-kit-ink);
+}
+#root:has(main.xny-canvas[data-navigation]) { width:100%; max-width:none; }
+.xny-canvas .xny-nav-shell { gap:0; }
+.xny-canvas .xny-nav-bar {
+  position:sticky;
+  inset-block-start:0;
+  z-index:5;
+  border-radius:0;
+  background:var(--x-kit-panel);
+  padding:.8rem max(1.15rem, calc((100% - 78rem) / 2));
+}
+.xny-canvas .xny-nav-shell[data-position="bottom"] .xny-nav-bar { inset-block: auto 0; }
+.xny-canvas .xny-nav-brand { font-size:1.12rem; white-space:nowrap; letter-spacing:-.03em; gap:.65rem; }
+.xny-canvas .xny-nav-mark {
+  color:var(--x-kit-panel);
+  background:var(--x-kit-accent);
+  border-radius:.22rem;
+  border:0;
+  inline-size:2rem;
+  block-size:2rem;
+}
+.xny-canvas .xny-nav-page {
+  display:inline-flex;
+  align-items:center;
+  padding:.52rem .7rem;
+  min-height:2.25rem;
+  font-size:.84rem;
+  border:0;
+  border-radius:var(--x-kit-radius);
+  color:var(--x-kit-muted);
+  white-space:normal;
+}
+.xny-canvas .xny-nav-page:hover { color:var(--x-kit-ink); background:var(--x-kit-well); }
+.xny-canvas :is(.xny-nav-pages,.xny-nav-full-pages) .xny-nav-page[aria-current="page"] {
+  color:var(--x-kit-ink);
+  background:var(--x-kit-well);
+  box-shadow:inset 0 -2px var(--x-kit-accent);
+}
+.xny-canvas .xny-nav-control { color:var(--x-kit-ink); border-color:var(--x-kit-line); border-radius:var(--x-kit-radius); }
+.xny-canvas .xny-nav-content { padding:clamp(1.3rem,4vw,3.8rem) max(1.15rem, calc((100% - 78rem) / 2)); }
+.xny-canvas .xny-nav-full { background:var(--x-kit-paper); }
+.xny-canvas .xny-nav-full-pages .xny-nav-page { border:1px solid var(--x-kit-line); padding:1.3rem; min-block-size:4rem; }
+.xny-canvas .xny-nav-settings { color:var(--x-kit-ink); background:var(--x-kit-panel); }
+@media (min-width: 46.01rem) {
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-bar {
+    display:grid;
+    grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;
+    gap:.4rem 1rem;
+  }
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-strip { display:contents; }
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-brand { grid-area:1 / 1; }
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-pages { grid-area:1 / 2; margin:0; }
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-pages:not([hidden]) {
+    display:flex;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-pages .xny-nav-page {
+    flex:0 0 auto;
+    white-space:nowrap;
+  }
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-controls { grid-area:1 / 3; justify-self:end; }
+  .xny-canvas .xny-nav-shell:is([data-position="top"],[data-position="bottom"]) .xny-nav-settings { grid-area:2 / 1 / 3 / -1; }
+  .xny-canvas .xny-nav-shell:is([data-position="left"],[data-position="right"]) .xny-nav-bar { padding:.85rem; }
+  .xny-canvas .xny-nav-shell:is([data-position="left"],[data-position="right"])[data-compact="true"] .xny-nav-bar { padding-inline:.45rem; }
+  .xny-canvas .xny-nav-shell:is([data-position="left"],[data-position="right"]) .xny-nav-content { padding-inline:clamp(1rem,3vw,2.4rem); }
+}

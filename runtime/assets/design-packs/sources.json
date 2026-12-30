@@ -1,0 +1,38 @@
+{
+  "lucide": {
+    "npm": "lucide-static",
+    "version": "1.96.0",
+    "license": "ISC",
+    "homepage": "https://lucide.dev/",
+    "archiveSha256": "55faf332b704730797ac13af8158324f35ac6e700076f9850c537d342a21ee58",
+    "count": 2537
+  },
+  "heroicons": {
+    "npm": "heroicons",
+    "version": "2.2.0",
+    "license": "MIT",
+    "homepage": "https://heroicons.com/",
+    "archiveSha256": "6c3e9d04b8495c9512a91b0b08804f2c3614a8e5d7df39bbfe02b6450fb7c640",
+    "count": 648
+  },
+  "bootstrap": {
+    "npm": "bootstrap-icons",
+    "version": "1.13.2",
+    "license": "MIT",
+    "homepage": "https://icons.getbootstrap.com/",
+    "archiveSha256": "7b5960145e1ab14a49a117f96a9e5a54a94fdf07f21e302d9e4f88d73dd19f9c",
+    "count": 2078
+  },
+  "simple": {
+    "npm": "simple-icons",
+    "version": "16.42.0",
+    "license": "CC0-1.0",
+    "homepage": "https://simpleicons.org/",
+    "archiveSha256": "8f67a6ef3e7917bdc9cc72e8552eec07ffb5aeb3403e54e27134d17167301171",
+    "count": 12
+  },
+  "xny": {
+    "license": "Original marks supplied with XNY",
+    "count": 4
+  }
+}
