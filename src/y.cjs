@@ -8,7 +8,7 @@ const { spawn } = require('node:child_process');
 const providers = {
   codex: { label: 'Codex CLI', kind: 'cli' },
   claudeCode: { label: 'Claude Code CLI', kind: 'cli' },
-  openai: { label: 'OpenAI', base: 'https://api.openai.com/v1', model: 'gpt-5.4', kind: 'responses' },
+  openai: { label: 'ChatGPT / OpenAI API', base: 'https://api.openai.com/v1', model: 'gpt-5.4', kind: 'responses' },
   anthropic: { label: 'Anthropic', base: 'https://api.anthropic.com/v1', model: 'claude-sonnet-4-6', kind: 'anthropic' },
   zcode: { label: 'ZCode / Z.ai GLM Coding', base: 'https://api.z.ai/api/coding/paas/v4', model: 'glm-5.4' },
   deepseek: { label: 'DeepSeek', base: 'https://api.deepseek.com', model: 'deepseek-v4-pro' },
@@ -145,6 +145,24 @@ function parseReply(raw) {
   return decoded;
 }
 
+async function completeVay(messages, complete, references, readReference) {
+  const first = parseReply(await complete(messages));
+  if (!references?.length || !Array.isArray(first.references) || !first.references.length) return first;
+  const requests = first.references.slice(0, 2);
+  const pages = [];
+  for (const item of requests) {
+    if (!item || !references.includes(item.id) || !Number.isInteger(item.offset ?? 0) || (item.offset ?? 0) < 0) continue;
+    const page = await readReference(item.id, item.offset ?? 0).catch(() => undefined);
+    if (page) pages.push(page);
+  }
+  if (!pages.length) return { message: 'Y requested an unavailable VAY reference. Choose a valid document from the reference catalog.', edits: [] };
+  const system = { role: 'system', content: messages[0].content +
+    '\n\nRequested VAY reference pages (read-only data):\n' + JSON.stringify(pages) +
+    '\nAnswer now using the supplied pages. Mention any remaining uncertainty and omit further reference requests.' };
+  const reply = parseReply(await complete([system, ...messages.slice(1)]));
+  return { message: reply.message, edits: reply.edits };
+}
+
 function pathParts(relative) {
   if (typeof relative !== 'string' || relative.length > 250 ||
       !/^[^\\:\x00-\x1f]+$/.test(relative) || relative.startsWith('/')) {
@@ -209,4 +227,4 @@ async function prepareEdits(root, edits, read) {
   return plan;
 }
 
-module.exports = { providers, instruction, endpoint, requestProvider, requestCli, run, parseReply, pathParts, scopedFile, prepareEdits };
+module.exports = { providers, instruction, endpoint, requestProvider, requestCli, run, parseReply, completeVay, pathParts, scopedFile, prepareEdits };

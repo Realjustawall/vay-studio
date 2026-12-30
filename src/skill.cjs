@@ -17,7 +17,7 @@ const topics = [
 function referenceContext(entry, reference, query, limit) {
   const lean = entry.split('## Reference routing')[0].replace(/^---[\s\S]*?---\s*/, '').trim();
   if (!reference) return lean;
-  const words = query.toLowerCase().match(/[\p{L}\d_-]{3,}/gu) ?? [];
+  const words = [...new Set(query.toLowerCase().match(/[\p{L}\d_-]{2,}/gu) ?? [])].slice(0, 40);
   const paragraphs = reference.split(/\n\s*\n/).map((text, index) => {
     const lower = text.toLowerCase();
     return { text, index, score: words.filter(word => lower.includes(word)).length };
@@ -35,11 +35,17 @@ function referenceContext(entry, reference, query, limit) {
 }
 
 async function loadSkill(directory, query) {
-  const entry = await fs.readFile(path.join(directory, 'SKILL.md'), 'utf8');
-  const topic = topics.find(([pattern]) => pattern.test(query));
-  const relative = topic ? path.join('specification', topic[1]) : path.join('spec', 'grammar.md');
-  const reference = await fs.readFile(path.join(directory, 'references', relative), 'utf8');
-  return referenceContext(entry, reference, query, 4200);
+  const [entry, contract] = await Promise.all(['SKILL.md', 'PROMPT.md'].map(name =>
+    fs.readFile(path.join(directory, name), 'utf8')));
+  const applicable = topics.filter(([pattern]) => pattern.test(query)).slice(0, 3).map(([, file]) =>
+    'specification/' + file);
+  const selected = ['spec/grammar.md', ...applicable];
+  const excerpts = await Promise.all(selected.map(async id => {
+    const text = await fs.readFile(path.join(directory, 'references', id), 'utf8');
+    const section = referenceContext('', text, query, Math.floor(3400 / selected.length)).trim();
+    return '[' + id + ']\n' + section;
+  }));
+  return referenceContext(entry, '', query, 0) + '\n\n' + contract.trim() + '\n\n' + excerpts.join('\n\n');
 }
 
 module.exports = { loadSkill, referenceContext };

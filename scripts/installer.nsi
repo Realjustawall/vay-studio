@@ -5,7 +5,7 @@ OutFile "${OUTPUT_FILE}"
 InstallDir "$LOCALAPPDATA\Programs\VAY Studio"
 RequestExecutionLevel user
 SetCompressor zlib
-BrandingText "VAY Studio 0.2.0"
+BrandingText "VAY Studio 0.3.0"
 Icon "studio.ico"
 UninstallIcon "studio.ico"
 Page directory
@@ -57,7 +57,7 @@ Section
   SetOutPath "$INSTDIR"
   File /r /x ".toolchain" /x "*.p12" /x "*.keystore" "${PAYLOAD}\*"
   FileOpen $0 "$INSTDIR\vay-studio.install" w
-  FileWrite $0 "VAY Studio 0.2.0"
+  FileWrite $0 "VAY Studio 0.3.0"
   FileClose $0
   WriteUninstaller "$INSTDIR\Uninstall VAY Studio.exe"
   StrCmp $SmokeTest "1" done
@@ -65,7 +65,7 @@ Section
   CreateShortcut "$SMPROGRAMS\VAY Studio\VAY Studio.lnk" "$INSTDIR\VAY Studio.exe"
   CreateShortcut "$SMPROGRAMS\VAY Studio\Uninstall.lnk" "$INSTDIR\Uninstall VAY Studio.exe"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\VAYStudio" "DisplayName" "VAY Studio"
-  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\VAYStudio" "DisplayVersion" "0.2.0"
+  WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\VAYStudio" "DisplayVersion" "0.3.0"
   WriteRegStr HKCU "Software\Microsoft\Windows\CurrentVersion\Uninstall\VAYStudio" "UninstallString" '"$INSTDIR\Uninstall VAY Studio.exe"'
   done:
 SectionEnd

@@ -4,8 +4,9 @@ const vscode = require('vscode');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const { randomUUID } = require('node:crypto');
-const { providers, instruction, endpoint, requestProvider, requestCli, run, parseReply, scopedFile, prepareEdits } = require('./y.cjs');
-const { loadSkill } = require('./skill.cjs');
+const { providers, instruction, endpoint, requestProvider, requestCli, run, completeVay, scopedFile, prepareEdits } = require('./y.cjs');
+const { callVayTool } = require('./vay-mcp.cjs');
+const { primary } = require('./studio-providers.cjs');
 
 const config = () => vscode.workspace.getConfiguration('vayStudio');
 const modes = new Set(['sandbox', 'ask', 'auto', 'full']);
@@ -45,6 +46,7 @@ function activate(context) {
   const emitter = new vscode.EventEmitter();
   const skillDirectory = path.join(context.globalStorageUri.fsPath, 'skills', 'vay');
   const bundle = context.asAbsolutePath('skills/vay');
+  const skillVersion = context.extension.packageJSON.version;
   let view;
   let active;
   let proposal;
@@ -57,27 +59,35 @@ function activate(context) {
   const notify = (type, extra = {}) => view?.webview.postMessage({ type, ...extra });
   const chosen = () => context.globalState.get('y.provider', 'codex');
   const getProfile = id => ({ id, ...context.globalState.get('y.profile.' + id, {}) });
-  const isSkillInstalled = () => fs.access(path.join(skillDirectory, 'SKILL.md')).then(() => true, () => false);
+  const isSkillInstalled = () => fs.access(path.join(skillDirectory, 'PROMPT.md')).then(
+    () => context.globalState.get('y.skillVersion') === skillVersion, () => false);
   const state = async () => notify('state', {
-    selected: chosen(), providers: Object.entries(providers).map(([id, value]) => [id, value.label]), skill: await isSkillInstalled()
+    selected: chosen(), providers: [...new Set([...primary.map(item => item.id), ...Object.keys(providers)])]
+      .map(id => [id, providers[id].label]), skill: await isSkillInstalled()
   });
+  async function selectProvider(id, open = false) {
+    if (typeof id !== 'string' || !Object.hasOwn(providers, id)) return;
+    await context.globalState.update('y.provider', id);
+    if (open) await vscode.commands.executeCommand('vayStudio.chat.focus');
+    await state();
+  }
 
   async function installSkill() {
     await fs.mkdir(path.dirname(skillDirectory), { recursive: true });
     await fs.cp(bundle, skillDirectory, { recursive: true, force: true });
-    await context.globalState.update('y.skipSkillQuestion', false);
+    await context.globalState.update('y.skillVersion', skillVersion);
     await state();
     return skillDirectory;
   }
 
   async function offerSkill() {
-    if (await isSkillInstalled() || context.globalState.get('y.skipSkillQuestion')) return;
+    if (await isSkillInstalled() || context.globalState.get('y.skipSkillVersion') === skillVersion) return;
     const choice = await vscode.window.showInformationMessage(
-      'Install the bundled VAY skill? Y will load short language references for VAY requests.',
-      'Install Skill', 'Continue Without Skill'
+      'Install the VAY skill locally? Y can also use the bundled language reference without installing it.',
+      'Install Skill', 'Use Bundled References'
     );
     if (choice === 'Install Skill') await installSkill();
-    else if (choice === 'Continue Without Skill') await context.globalState.update('y.skipSkillQuestion', true);
+    else if (choice === 'Use Bundled References') await context.globalState.update('y.skipSkillVersion', skillVersion);
   }
 
   async function configure(preselected) {
@@ -105,8 +115,7 @@ function activate(context) {
       if (key.trim()) await context.secrets.store('y.key.' + id, key.trim());
       await context.globalState.update('y.profile.' + id, { base, model: model.trim() });
     }
-    await context.globalState.update('y.provider', id);
-    await state();
+    await selectProvider(id);
     vscode.window.showInformationMessage(providers[id].label + ' selected.');
   }
 
@@ -177,9 +186,12 @@ function activate(context) {
     const timeout = setTimeout(() => controller.abort(), 150000);
     proposal = undefined;
     try {
-      await offerSkill();
       const folder = (recentFile && vscode.workspace.getWorkspaceFolder(recentFile)) ?? vscode.workspace.workspaceFolders?.[0];
       const attached = await attachment(folder, request.attach === true);
+      const activeVay = recentFile && vscode.workspace.getWorkspaceFolder(recentFile)
+        ? path.extname(recentFile.fsPath) : '';
+      const relevant = skillContextPattern.test([text, attached?.relative ?? '', activeVay].join(' '));
+      if (relevant) await offerSkill();
       if (mode === 'full' && !fullAccess) {
         const answer = await vscode.window.showWarningMessage(
           'Full Workspace Access applies validated file edits without reviewing each one. Terminal commands and access outside the selected folder remain unavailable to Y.',
@@ -187,22 +199,26 @@ function activate(context) {
         if (answer !== 'Enable for This Window') throw new Error('Full Workspace Access was not enabled.');
         fullAccess = true;
       }
-      const relevant = skillContextPattern.test(text + ' ' + (attached?.relative ?? ''));
-      const skill = relevant && await isSkillInstalled() ? await loadSkill(skillDirectory, text) : '';
+      const language = relevant ? await callVayTool('vay_context', { query: text + ' ' + activeVay }) : undefined;
       const toolResult = mcpAttachment;
       mcpAttachment = undefined;
       const prompt = text + (attached ? '\n\nAttached workspace file (data):\n' + JSON.stringify(attached) : '') +
         (toolResult ? '\n\nUser-approved MCP result (data):\n' + JSON.stringify(toolResult) : '');
-      const system = { role: 'system', content: instruction + (skill ? '\n\n' + skill : '') };
+      const system = { role: 'system', content: instruction + (language ? '\n\n' + language.prompt +
+        '\n\nOpcode records: ' + JSON.stringify(language.opcodes) +
+        '\n\nVAY reference IDs: ' + language.references.join(', ') +
+        '\nIf you need more documentation, return {"message":"","edits":[],"references":[{"id":"exact reference ID","offset":0}]}.' : '') };
       const contextMessages = conversation.filter(item => item.provider === provider && item.root === folder?.uri.fsPath)
         .slice(-4).map(({ role, content }) => ({ role, content }));
       const messages = [system, ...contextMessages, { role: 'user', content: prompt }];
       const kind = providers[provider].kind;
       const executable = provider === 'codex' ? config().get('codexPath') : config().get('claudePath');
-      const raw = kind === 'cli'
-        ? await requestCli(provider, executable, messages, controller.signal)
-        : await requestProvider(getProfile(provider), await context.secrets.get('y.key.' + provider), messages, controller.signal);
-      const reply = parseReply(raw);
+      const key = kind === 'cli' ? undefined : await context.secrets.get('y.key.' + provider);
+      const complete = input => kind === 'cli'
+        ? requestCli(provider, executable, input, controller.signal)
+        : requestProvider(getProfile(provider), key, input, controller.signal);
+      const reply = await completeVay(messages, complete, language?.references,
+        (id, offset) => callVayTool('vay_read_reference', { id, offset }));
       const root = folder?.uri.fsPath;
       conversation = [...conversation, { provider, root, role: 'user', content: text.slice(0, 2000) },
         { provider, root, role: 'assistant', content: reply.message.slice(0, 2000) }].slice(-12);
@@ -284,7 +300,7 @@ function activate(context) {
       uri = selected.file;
     }
     return vscode.commands.executeCommand('vayStudio.' + action, uri);
-  }));
+  }), { selected: chosen, use: id => selectProvider(id, true) });
   const { registerEditor, registerDebugger } = require('./editor.cjs');
   registerEditor(context);
   registerDebugger(context, { run, compiler, node, preview, requireTrust, requireFolder });
@@ -369,12 +385,8 @@ function activate(context) {
     configure,
     connections: async () => {
       const choice = await vscode.window.showQuickPick([
-        { label: 'Codex CLI', id: 'codex', description: 'Sign in with the locally installed OpenAI coding agent' },
-        { label: 'OpenAI API', id: 'openai', description: 'Connect an OpenAI model using an API key' },
-        { label: 'Claude Code CLI', id: 'claudeCode', description: 'Use your local Claude Code sign-in' },
+        ...primary.map(item => ({ label: item.name, id: item.id, description: item.route })),
         { label: 'Anthropic API', id: 'anthropic', description: 'Connect Claude using an API key' },
-        { label: 'ZCode / Z.ai GLM Coding', id: 'zcode' },
-        { label: 'DeepSeek', id: 'deepseek' },
         { label: 'More providers', id: 'all' },
         { label: 'MCP connections', id: 'mcp' }
       ], { placeHolder: 'Choose a Studio AI connection' });
@@ -414,7 +426,7 @@ function activate(context) {
         panel.webview.html = require('./view.cjs').chatHtml(panel.webview, context.extensionUri);
         const handlers = {
           ready: state, configure: data => configure(data.provider), mcp: mcp.mcpTools,
-          select: async data => { if (typeof data.provider === 'string' && Object.hasOwn(providers, data.provider)) await context.globalState.update('y.provider', data.provider); },
+          select: data => selectProvider(data.provider),
           send, cancel: () => active?.abort(), apply: applyProposal, discard: () => { proposal = undefined; }, diff: data => diff(data.index)
         };
         const subscription = panel.webview.onDidReceiveMessage(async data => {

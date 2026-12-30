@@ -13,13 +13,13 @@ function chatHtml(webview, root) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource}; script-src 'nonce-${nonce}'">
 <link rel="stylesheet" href="${uri('chat.css')}"><title>Y Assistant</title></head>
 <body><div class="app">
-  <header><div class="mark" aria-hidden="true">Y</div><div class="identity"><strong>Y Assistant</strong><span id="skill">Workspace coding assistant</span></div><button id="settings" type="button">Configure</button></header>
+  <header><div class="mark" aria-hidden="true">Y</div><div class="identity"><strong>Y Assistant</strong><span id="skill">VAY reference built in</span></div><button id="settings" type="button">Configure</button></header>
   <main id="scroll">
-    <section id="welcome" class="welcome"><h1>Build with Y.</h1><p>Ask a coding question or attach the active file to work on it.</p>
+    <section id="welcome" class="welcome"><h1>Work with Y</h1><p>Describe a change, attach a file, or start with a task below.</p>
       <div class="suggestions">
-        <button type="button" data-prompt="Explain the active file and tell me how to run it.">Explain this file</button>
-        <button type="button" data-prompt="Create app.vay as a small interactive counter using only VAY.">Create a VAY counter</button>
-        <button type="button" data-prompt="Review the attached file for correctness and suggest one concrete improvement.">Review this code</button>
+        <button type="button" data-prompt="Explain the active file and tell me how to run it."><strong>Understand a file</strong><small>Explain the code and how it runs</small></button>
+        <button type="button" data-prompt="Create app.vay as a small interactive counter using only VAY."><strong>Build a VAY counter</strong><small>Start with one source file</small></button>
+        <button type="button" data-prompt="Review the attached file for correctness and suggest one concrete improvement."><strong>Review a change</strong><small>Find one concrete improvement</small></button>
       </div>
     </section>
     <div id="messages" role="log" aria-live="polite"></div>

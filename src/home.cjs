@@ -2,14 +2,25 @@
 
 const vscode = require('vscode');
 const { randomBytes } = require('node:crypto');
+const { primary } = require('./studio-providers.cjs');
 
-function registerHome(context, runAction) {
+const targets = [
+  ['buildWeb', 'Web', 'HTML and assets', '‹›'],
+  ['buildApk', 'Android', 'APK', '▯'],
+  ['buildWindows', 'Windows', 'EXE', '⊞'],
+  ['buildLinux', 'Linux', 'x86-64 ELF', '›_']
+];
+
+function registerHome(context, runAction, model) {
   let panel;
   const commands = {
     folder: 'workbench.action.files.openFolder',
     file: 'workbench.action.files.openFile',
     starter: 'vayStudio.starter',
-    assistant: 'vayStudio.open'
+    assistant: 'vayStudio.open',
+    connections: 'vayStudio.connections',
+    reference: 'vayStudio.vayReference',
+    skill: 'vayStudio.skill'
   };
   const projectActions = new Set(['preview', 'buildWeb', 'buildApk', 'buildWindows', 'buildLinux']);
   return function home() {
@@ -27,37 +38,43 @@ function registerHome(context, runAction) {
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'nonce-${nonce}'; style-src ${webview.cspSource}">
 <link rel="stylesheet" href="${uri('home.css')}"><title>Studio Home</title></head>
 <body><main>
-<header><span class="mark" aria-hidden="true">Y</span><div><h1>VAY Studio</h1>
-<p>VAY · JavaScript · HTML · CSS</p></div></header>
-<div class="desk">
-<section class="project" aria-label="Project">
+<header class="masthead"><span class="mark" aria-hidden="true">Y</span><div><h1>VAY Studio</h1>
+<p>VAY · JavaScript · HTML · CSS</p></div><button class="mast-action" data-action="connections">AI Connections <span aria-hidden="true">↗</span></button></header>
+<div class="desk"><section class="project" aria-label="Project">
 <div class="project-info"><span class="label">Workspace</span><h2 id="project">Open a project</h2></div>
 <div class="workspace"><button class="primary" data-action="folder">Open Project Folder <span aria-hidden="true">↗</span></button>
-<button data-action="file">Open File</button><button data-action="starter">New VAY Program</button></div>
-</section>
+<button data-action="file">Open File</button><button data-action="starter">New VAY Program</button></div></section>
 <section class="run" aria-label="Run and collaborate">
-<button data-action="preview"><strong>Live Preview <kbd>F5</kbd></strong><small>Open the program in a browser pane beside the editor.</small></button>
-<button data-action="assistant"><strong>Y Assistant <kbd>Ctrl Alt Y</kbd></strong><small>Ask about a file, inspect a diff, or apply a change.</small></button>
+<button class="task" data-action="preview"><span class="symbol" aria-hidden="true">▷</span><span><strong>Live Preview</strong><small>Run beside the editor</small></span><kbd>F5</kbd></button>
+<button class="task" data-action="assistant"><span class="symbol" aria-hidden="true">Y</span><span><strong>Y Assistant</strong><small>Plan, edit, and review</small></span><kbd>Ctrl Alt Y</kbd></button>
+<button class="task" data-action="reference"><span class="symbol" aria-hidden="true">⌘</span><span><strong>VAY Reference MCP</strong><small>Browse local language tools</small></span><span class="arrow" aria-hidden="true">↗</span></button>
 </section></div>
+<section class="models" aria-labelledby="model-title"><div class="section-title"><h2 id="model-title">Choose a coding model</h2>
+<span class="section-meta">Built-in connections</span></div>
+<div class="model-grid">${primary.map(item => `<button class="model" data-provider="${item.id}" aria-pressed="false">
+<span class="provider-mark" aria-hidden="true">${item.mark}</span><strong>${item.name}</strong><small>${item.route}</small></button>`).join('')}</div>
+</section>
 <section class="targets" aria-labelledby="targets">
-<div class="section-title"><h2 id="targets">Build targets</h2><p>Choose an output for your project.</p></div>
-<div class="target-grid">
-<button data-action="buildWeb"><strong>Web</strong><small>HTML and assets</small></button>
-<button data-action="buildApk"><strong>Android</strong><small>APK</small></button>
-<button data-action="buildWindows"><strong>Windows</strong><small>EXE</small></button>
-<button data-action="buildLinux"><strong>Linux</strong><small>x86-64 ELF</small></button>
-</div></section></main>
+<div class="section-title"><h2 id="targets">Build targets</h2><button class="text-button" data-action="skill">Install VAY Skill</button></div>
+<div class="target-grid">${targets.map(([id, title, detail, mark]) => `<button class="target" data-action="${id}">
+<span class="target-icon" aria-hidden="true">${mark}</span><span><strong>${title}</strong><small>${detail}</small></span></button>`).join('')}</div>
+</section></main>
 <script nonce="${nonce}" src="${uri('home.js')}"></script></body></html>`;
-    const listener = webview.onDidReceiveMessage(message => {
+    const state = () => webview.postMessage({ project: vscode.workspace.workspaceFolders?.[0]?.name, provider: model.selected() });
+    const listener = webview.onDidReceiveMessage(async message => {
       if (!message) return;
       if (message.action === 'ready') {
-        webview.postMessage({ project: vscode.workspace.workspaceFolders?.[0]?.name });
+        await state();
+      } else if (message.action === 'provider' && primary.some(item => item.id === message.provider)) {
+        await model.use(message.provider);
+        await state();
       } else if (projectActions.has(message.action)) {
         void runAction(message.action);
       } else if (Object.hasOwn(commands, message.action)) {
         vscode.commands.executeCommand(commands[message.action]);
       }
     });
+    panel.onDidChangeViewState(event => { if (event.webviewPanel.visible) void state(); });
     panel.onDidDispose(() => { listener.dispose(); panel = undefined; });
   };
 }

@@ -16,7 +16,7 @@ Use the shortest correct source. Preserve existing app identity, storage slots, 
 
 - Start an entry with `@A.`. Write `Mnemonic{operands}` with JSON strings and signed integer operands. Instructions can be separated by newlines. Preceding register allocation order determines zero-based references.
 - `@A.T{"Hello, world!"}` displays a heading. `@A.Nm{0,1,1,0}` is a counter. `@A.N{10}V{0}` displays register zero. `Ln{"fa-ir",1}` supplies the HTML language and RTL direction.
-- `.vay` is an entry; `.vayc` is style; `.vays` is script; `.vaya` is motion; `.vaylib` is a component library; `.vayjslib` is a JavaScript library manifest; `.vayb` is binary.
+- `.vay` is an entry; `.vayc` is style; `.vays` is script; `.vaya` is motion; `.vaylib` is a component library; `.vayjslib` is a project-local JavaScript ES module; `.vayb` is compiler-produced binary.
 - Use `Th` and `Ty` for built-in visual themes and typography. `node cli.mjs themes <query>` and `node cli.mjs icons <pack> <query>` return real values.
 - Use the native model-token vocabulary only when the target model and decoder use it. Standard API models receive compact VAY source.
 

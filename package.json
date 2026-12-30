@@ -2,7 +2,7 @@
   "name": "vay-studio",
   "displayName": "VAY Studio",
   "description": "VAY editing, local builds, and AI-assisted development powered by Y.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "JustAWall",
   "license": "MIT",
   "engines": {
@@ -269,6 +269,12 @@
         "title": "Build Linux App",
         "category": "VAY Studio",
         "icon": "$(terminal)"
+      },
+      {
+        "command": "vayStudio.vayReference",
+        "title": "Browse Built-in VAY Reference MCP",
+        "category": "VAY Studio",
+        "icon": "$(book)"
       }
     ],
     "menus": {

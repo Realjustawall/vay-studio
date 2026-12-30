@@ -65,7 +65,7 @@ def simplify_workbench(root, configuration):
     workbench = replace_once(
         workbench,
         "run(o){return o.get(yt).about()}},Ylo=",
-        'run(o){return o.get(yt).info("VAY Studio","Version 0.2.0\\nVAY 0.22.0\\nWindows x64")}},Ylo=',
+        'run(o){return o.get(yt).info("VAY Studio","Version 0.3.0\\nVAY 0.22.0\\nWindows x64")}},Ylo=',
     )
     javascript.write_text(workbench, encoding="utf-8", newline="\n")
 

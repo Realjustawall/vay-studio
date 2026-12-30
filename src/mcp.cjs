@@ -3,6 +3,7 @@
 const vscode = require('vscode');
 const path = require('node:path');
 const { endpoint } = require('./y.cjs');
+const { withVayClient } = require('./vay-mcp.cjs');
 
 const requestOptions = { timeout: 20000, maxTotalTimeout: 25000 };
 
@@ -71,16 +72,53 @@ function installMcp(context, requireTrust, attachResult) {
     vscode.window.showInformationMessage('MCP connection saved: ' + name);
   }
 
+  const builtIn = { name: 'VAY Language Reference', kind: 'builtin' };
+  async function browse(client, profile) {
+    const available = await client.listTools(undefined, requestOptions);
+    const selected = await vscode.window.showQuickPick(
+      available.tools.map(tool => ({ label: tool.name, detail: tool.description, tool })),
+      { placeHolder: 'Select an advertised MCP tool' }
+    );
+    if (!selected) return;
+    const schema = selected.tool.inputSchema?.properties ?? {};
+    const raw = await vscode.window.showInputBox({
+      title: 'Arguments for ' + selected.tool.name, value: '{}', ignoreFocusOut: true,
+      prompt: Object.keys(schema).length ? 'Available fields: ' + Object.keys(schema).join(', ') : undefined
+    });
+    if (raw === undefined) return;
+    if (raw.length > 16000) throw new Error('MCP arguments exceed the input limit.');
+    const args = JSON.parse(raw);
+    if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('Enter a JSON object.');
+    const approval = await vscode.window.showWarningMessage(
+      'Run ' + selected.tool.name + ' on ' + profile.name + '?',
+      { modal: true, detail: JSON.stringify(args, null, 2).slice(0, 1000) }, 'Run Tool'
+    );
+    if (approval !== 'Run Tool') return;
+    const result = await vscode.window.withProgress({
+      location: vscode.ProgressLocation.Notification, title: 'Running ' + selected.tool.name
+    }, () => client.callTool({ name: selected.tool.name, arguments: args }, undefined, requestOptions));
+    const text = JSON.stringify(result, null, 2).slice(0, 12000);
+    const document = await vscode.workspace.openTextDocument({ language: 'plaintext', content: text });
+    await vscode.window.showTextDocument(document, { preview: true });
+    const use = await vscode.window.showInformationMessage('MCP output is ready to review.', 'Attach to Next Y Message');
+    if (use) attachResult({ name: selected.tool.name, text });
+  }
+
+  async function browseBuiltin() {
+    trusted();
+    return withVayClient(client => browse(client, builtIn));
+  }
+
   async function tools() {
     trusted();
-    const choices = profiles().map(profile => ({ label: profile.name, description: profile.url ?? profile.command, profile }));
-    if (!choices.length) {
-      await configure();
-      return;
-    }
+    const choices = [
+      { label: builtIn.name, description: 'Built in · local · read only', profile: builtIn },
+      ...profiles().map(profile => ({ label: profile.name, description: profile.url ?? profile.command, profile }))
+    ];
     const picked = await vscode.window.showQuickPick(choices, { placeHolder: 'Choose an MCP connection' });
     if (!picked) return;
     const profile = picked.profile;
+    if (profile.kind === 'builtin') return browseBuiltin();
     const { Client } = sdk('client/index.js');
     let transport;
     if (profile.kind === 'http') {
@@ -97,43 +135,18 @@ function installMcp(context, requireTrust, attachResult) {
       const { StdioClientTransport } = sdk('client/stdio.js');
       transport = new StdioClientTransport({ command: profile.command, args: profile.args, stderr: 'ignore' });
     }
-    const client = new Client({ name: 'vay-studio', version: '0.2.0' });
+    const client = new Client({ name: 'vay-studio', version: require('../package.json').version });
     try {
       await vscode.window.withProgress({
         location: vscode.ProgressLocation.Notification, title: 'Connecting to ' + profile.name
       }, () => client.connect(transport, requestOptions));
-      const available = await client.listTools(undefined, requestOptions);
-      const selected = await vscode.window.showQuickPick(
-        available.tools.map(tool => ({ label: tool.name, detail: tool.description, tool })),
-        { placeHolder: 'Select an advertised MCP tool' }
-      );
-      if (!selected) return;
-      const raw = await vscode.window.showInputBox({
-        title: 'Arguments for ' + selected.tool.name, value: '{}', ignoreFocusOut: true
-      });
-      if (raw === undefined) return;
-      if (raw.length > 16000) throw new Error('MCP arguments exceed the input limit.');
-      const args = JSON.parse(raw);
-      if (!args || typeof args !== 'object' || Array.isArray(args)) throw new Error('Enter a JSON object.');
-      const approval = await vscode.window.showWarningMessage(
-        'Run ' + selected.tool.name + ' on ' + profile.name + '?',
-        { modal: true, detail: JSON.stringify(args, null, 2).slice(0, 1000) }, 'Run Tool'
-      );
-      if (approval !== 'Run Tool') return;
-      const result = await vscode.window.withProgress({
-        location: vscode.ProgressLocation.Notification, title: 'Running ' + selected.tool.name
-      }, () => client.callTool({ name: selected.tool.name, arguments: args }, undefined, requestOptions));
-      const text = JSON.stringify(result, null, 2).slice(0, 12000);
-      const document = await vscode.workspace.openTextDocument({ language: 'plaintext', content: text });
-      await vscode.window.showTextDocument(document, { preview: true });
-      const use = await vscode.window.showInformationMessage('MCP output is ready to review.', 'Attach to Next Y Message');
-      if (use) attachResult({ name: selected.tool.name, text });
+      await browse(client, profile);
     } finally {
       await client.close().catch(() => {});
     }
   }
 
-  return { mcpConfigure: configure, mcpTools: tools };
+  return { mcpConfigure: configure, mcpTools: tools, vayReference: browseBuiltin };
 }
 
 module.exports = { installMcp };

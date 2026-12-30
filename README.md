@@ -10,7 +10,7 @@ To add the tooling to an existing Windows x64 VS Code or VSCodium installation, 
 
 The installed Studio workspace focuses on VAY, JavaScript, HTML and CSS. Other project files can be opened as plain text. Local editor and JavaScript package configuration files retain JSON editing. The Studio distribution ships JavaScript, HTML and CSS support with the editor, plus the VAY debugger, completion, hover help and binary inspector.
 
-The Studio distribution presents the bundled tools directly. Open **VAY Studio: AI Connections** for OpenAI, Claude, Z.ai, DeepSeek and the other supported providers.
+Studio Home includes Codex, ChatGPT, Claude, ZCode and DeepSeek cards. A card selects a built-in Y connector. Use **AI Connections** to configure your local CLI or supply credentials. The ChatGPT card uses the OpenAI API and its API key. Use the Codex CLI card for Codex signed in with a ChatGPT account.
 
 ## Build and check
 
@@ -39,11 +39,13 @@ Choose a provider in chat and use **Configure** to supply its model and credenti
 | OpenAI, Anthropic, DeepSeek, Gemini, OpenRouter, Mistral, Groq and xAI | Enter an API key and a model ID available to your account. |
 | Ollama or compatible custom endpoint | Set the local model ID or configure a compatible HTTPS endpoint and key. |
 
-Studio offers to install the VAY skill before the first request. The bundled skill includes the language reference, vocabulary, platform documentation and compiler contracts. On VAY requests, Y sends the compact instructions and a bounded selection of relevant references.
+Studio offers to install the VAY skill on the first VAY request. The local bundle includes the dedicated `PROMPT.md`, the language grammar, opcode metadata, vocabulary, compiler guides, and platform references. On VAY requests, Y automatically retrieves a bounded first pass through the built-in reference MCP. A model can request up to two exact reference pages in one follow-up when it needs details. The current provider receives the relevant excerpts with the prompt. Bundled references remain available when you choose to skip installation.
 
 ### MCP connections
 
-Use **VAY Studio: Configure MCP Connection** to add a Streamable HTTP endpoint or a local stdio executable. Use **Browse MCP Tools** to select an advertised tool, enter JSON arguments, and approve the call. For stdio, Studio also asks before starting the configured executable. Tool results open locally for review and can be attached to a later Y message. The editor itself does not require an MCP server.
+**VAY Reference MCP** is ready out of the box and runs in-process with no network endpoint. It lists every bundled reference, reads reference pages, looks up opcodes, and assembles task context. An external MCP host can also run the same server over stdio with `node src/vay-mcp.cjs` after restoring the MCP dependencies.
+
+Use **VAY Studio: Configure MCP Connection** to add a Streamable HTTP endpoint or a local stdio executable. **Browse MCP Tools** lists both the bundled reference and configured servers. Enter arguments and approve each manual call. Studio also asks before launching a configured external stdio executable. Review results in the editor and attach them to a later prompt when needed.
 
 ### Edit permissions
 
@@ -64,4 +66,4 @@ Run `npm test` from the source directory. Launch an extension development host w
 
 Build the Windows installer with `scripts/package-windows.ps1`. Supply the official Windows x64 ZIP archives for VSCodium 1.143.17232, Node.js 24 and Zig 0.15.2, plus the path to `makensis.exe`. The script stages the packaged desktop app in the output directory so it can also be inspected before installation.
 
-This 0.2.0 release targets Windows x64. The Studio launcher is unsigned. The desktop distribution uses binaries from VSCodium, Node.js and Zig and includes their upstream notices.
+This 0.3.0 release targets Windows x64. The Studio launcher is unsigned. The desktop distribution uses binaries from VSCodium, Node.js and Zig and includes their upstream notices.

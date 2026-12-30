@@ -71,7 +71,7 @@ window.addEventListener('message', ({ data }) => {
       provider.replaceChildren();
       for (const [id, label] of data.providers) provider.add(new Option(label, id));
       provider.value = data.selected;
-      byId('skill').textContent = data.skill ? 'VAY skill active' : 'Workspace coding assistant';
+      byId('skill').textContent = data.skill ? 'VAY skill installed' : 'VAY reference built in';
       break;
     case 'message':
     case 'error':

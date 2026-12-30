@@ -23,11 +23,14 @@ button { color: var(--ink); border: 1px solid var(--line); background: transpare
 button:disabled { opacity: .48; cursor: default; }
 :is(button, select, textarea):focus-visible { outline: 2px solid var(--vscode-focusBorder, #adadad); outline-offset: 2px; }
 main { overflow: auto; padding: 16px 14px; }
-.welcome { padding: clamp(10px, 6vh, 58px) 2px 6px; }
+.welcome { padding: clamp(12px, 6vh, 48px) 0 6px; }
 h1 { margin: 0 0 8px; font-size: clamp(22px, 8vw, 33px); line-height: 1.06; letter-spacing: -.035em; font-weight: 735; }
-.welcome p { color: var(--muted); margin: 0 0 21px; max-width: 31ch; }
-.suggestions { display: grid; gap: 6px; }
-.suggestions button { text-align: left; min-height: 34px; }
+.welcome p { color: var(--muted); margin: 0 0 17px; max-width: 32ch; }
+.suggestions { display: grid; gap: 5px; }
+.suggestions button { text-align: left; min-height: 53px; padding: 8px 10px; background: #222224; }
+.suggestions button:hover { background: #2d2d30; border-color: #49494c; }
+.suggestions strong, .suggestions small { display: block; }
+.suggestions small { color: #a4a4a8; font-size: 11px; }
 .message { margin-bottom: 16px; }
 .message > strong { display: block; color: var(--muted); font-size: 11px; margin-bottom: 4px; }
 .message > div { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -41,9 +44,11 @@ h1 { margin: 0 0 8px; font-size: clamp(22px, 8vw, 33px); line-height: 1.06; lett
 .apply, .send { background: var(--accent); color: var(--on-accent); border-color: transparent; font-weight: 700; }
 .apply:hover, .send:hover { background: var(--vscode-button-hoverBackground, #dcdcdc); }
 footer { border-top: 1px solid var(--line); padding: 10px 12px 12px; }
-.options { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.options { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 4px; margin-bottom: 8px; }
 .options > * { min-width: 0; max-width: 100%; }
-select { flex: 1 1 112px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 5px; padding: 5px 3px; }
+select { color: var(--ink); background: #222224; border: 1px solid var(--line); border-radius: 5px; padding: 4px; font-size: 11px; }
+#mcp { font-size: 11px; padding: 4px 6px; }
+.options select option { color: var(--ink); background: var(--surface); }
 form { padding: 8px; display: grid; gap: 7px; background: var(--vscode-input-background, #272727); border: 1px solid var(--line); border-radius: 9px; }
 textarea { display: block; width: 100%; min-height: 52px; max-height: 160px; resize: vertical; color: var(--ink); border: 0; background: transparent; padding: 5px; }
 .sendbar { display: flex; align-items: center; gap: 5px; justify-content: space-between; }
@@ -51,3 +56,4 @@ textarea { display: block; width: 100%; min-height: 52px; max-height: 160px; res
 .attachment[aria-pressed=true] { border-color: var(--vscode-focusBorder, #adadad); }
 .send { min-width: 54px; }
 .status { min-height: 17px; color: var(--muted); margin-top: 6px; font-size: 11px; }
+@media (max-width: 290px) { .options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
