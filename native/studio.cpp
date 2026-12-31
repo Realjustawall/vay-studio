@@ -123,6 +123,17 @@ DWORD WINAPI worker(void *ptr){
  CloseHandle(reader);PostMessageW(win,WM_APP,0,(LPARAM)t);return 0;
 }
 W quote(W s){return L"\""+s+L"\"";}
+struct NativeTarget { const wchar_t *label,*target,*ext; };
+static const NativeTarget nativeTargets[]={
+ {L"Windows x64 · Form",L"windows-x64",L".exe"},
+ {L"Linux x64 · GTK form",L"linux-gtk-x64",L".elf"},
+ {L"Linux x64 · Reduction",L"linux-x64",L".elf"},
+ {L"Linux ARM64 · File reduction",L"linux-arm64",L".elf"},
+ {L"Linux x86 · File reduction",L"linux-x86",L".elf"},
+ {L"Android · JNI source only",L"android-jni-source",L".c"},
+ {L"Android ARM64 · ABI probe only",L"android-arm64-abi-probe",L".so"}
+};
+constexpr int firstNative=7500,lastNative=firstNative+sizeof(nativeTargets)/sizeof(*nativeTargets);
 void start(int action){
  if(busy){output(L"A command is already running.");return;}
  Task t={action,L"",L"",dir};
@@ -149,7 +160,14 @@ void start(int action){
     layout();output(L"Preview is current. Reused running window.");return;
    }
   }
-  if(action==CHECK)t.command=quote(dir+L"vay.exe")+L" check "+quote(file);
+  if(action>=firstNative&&action<lastNative){
+   const auto& spec=nativeTargets[action-firstNative];
+   W compiler=dir+L"vay-experimental.exe";
+   if(GetFileAttributesW(compiler.c_str())==INVALID_FILE_ATTRIBUTES){output(L"Missing experimental compiler. Stable Build is unchanged.");return;}
+   W dest=dir+L"Builds";CreateDirectoryW(dest.c_str(),nullptr);
+   t.dest=dest+L"\\"+leaf(file)+L"-"+spec.target+L"-"+to_wstring(GetTickCount64())+spec.ext;
+   t.command=quote(compiler)+L" build-native "+quote(file)+L" "+quote(t.dest)+L" "+spec.target;
+  }else if(action==CHECK)t.command=quote(dir+L"vay.exe")+L" check "+quote(file);
   else{
    W dest=dir+L"Builds";CreateDirectoryW(dest.c_str(),nullptr);
    t.dest=dest+L"\\"+leaf(file)+L"-"+to_wstring(GetTickCount64())+L".exe";
@@ -161,6 +179,17 @@ void start(int action){
 }
 #include "panels.inc"
 void command(int id){
+ if(id==BUILD&&GetKeyState(VK_SHIFT)<0){
+  HMENU menu=CreatePopupMenu();
+  AppendMenuW(menu,MF_STRING,BUILD,L"Stable build");
+  AppendMenuW(menu,MF_SEPARATOR,0,nullptr);
+  AppendMenuW(menu,MF_DISABLED,0,L"Experimental native builds");
+  for(int i=firstNative;i<lastNative;i++)AppendMenuW(menu,MF_STRING,i,nativeTargets[i-firstNative].label);
+  POINT pt;GetCursorPos(&pt);
+  id=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY,pt.x,pt.y,0,win,nullptr);
+  DestroyMenu(menu);if(!id)return;
+ }
+ if(id>=firstNative&&id<lastNative){start(id);return;}
  if(id==203||id==DATA){showTool(id==DATA?DATA:OPEN);return;}
  if(id==202){
   if(busy||!confirm())return;
@@ -209,6 +238,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM a,LPARAM b){
  case WM_SIZE:if(edit&&buttons[11]&&!IsIconic(h))layout();return 0;
  case WM_APP+31:displayQuery((Query*)b);return 0;
  case WM_COMMAND:
+  if(!b&&LOWORD(a)>=firstNative&&LOWORD(a)<lastNative){command(LOWORD(a));return 0;}
   if((HWND)b==queryBox&&HIWORD(a)==EN_CHANGE){queryLater();return 0;}
   if((HWND)b==connectBtn&&HIWORD(a)==BN_CLICKED){if(toolMode==DATA)pickDatabase();else chooseScope();return 0;}
   if((HWND)b==tablesBox&&HIWORD(a)==CBN_SELCHANGE&&latest&&!changing){
@@ -398,7 +428,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
  if(msg.wParam=='0'&&GetKeyState(VK_CONTROL)<0&&GetKeyState(VK_SHIFT)<0){prefs(false,true);explorer=panel=true;layout();continue;}
  if(expanded&&msg.wParam==VK_ESCAPE){expanded=false;layout();continue;}
  int k=msg.wParam,id=k==VK_F5?RUN:k==VK_F6?DEBUG:k==VK_F7?PREVIEW:0;
- if(GetKeyState(VK_CONTROL)<0)id=k=='N'?202:k=='S'?SAVE:k=='O'?OPEN:k=='J'?OUTPUT:k=='L'?CHAT:id;
+ if(GetKeyState(VK_CONTROL)<0)id=k=='B'?BUILD:k=='N'?202:k=='S'?SAVE:k=='O'?OPEN:k=='J'?OUTPUT:k=='L'?CHAT:id;
  if(id){command(id);continue;}}
  TranslateMessage(&msg);DispatchMessageW(&msg);}
  RemoveFontMemResourceEx(icons);OleUninitialize();return msg.wParam;
