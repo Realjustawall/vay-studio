@@ -142,7 +142,7 @@ MIGRATION = """Experimental migration/universal-01 only. Shift+Build or Ctrl+Shi
 Windows x64 forms: build-native input.vay output.exe windows-x64. Shared event host, 32 matched traces.
 Linux GTK 3 forms: linux-gtk-x64 outputs .elf with VAY_ZIG and VAY_GTK_LIB. X11 calculator tested. No Surface parity or GPU certification.
 Linux file reductions: linux-x64, linux-arm64 and linux-x86 produce .elf. ARM64 and x86 ran in QEMU. HTTP reduction tested on x64 loopback only.
-Android android-jni-source emits C. android-arm64-abi-probe emits a .so. Neither creates an APK. Use native/universal/android/build.ps1 in VAY for debug APK builds. Android runtime not certified.
+Android android-jni-source emits C. android-arm64-abi-probe emits a .so. Neither creates an APK. Use native/universal/android/build.ps1 in VAY for debug APK builds. Android calculator APK verified on API 26 x86 emulator using verify_device.py. ARM device execution and production use are unverified.
 Do not route VayFy or general Surface applications through these experimental targets."""
 
 def knowledge(query):
