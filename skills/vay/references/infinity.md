@@ -1,0 +1,11 @@
+# Reconstruction with Surface
+
+First separate containers, repeated elements, text, imagery and controls. Identify what changes when content grows. Measure at least two viewport widths before choosing grid minima. When only one image exists, state breakpoint assumptions explicitly. Test intermediate widths and both palettes. Use define/use for repeating stateful units, row for relative widths, grid for wrapping peers and stack for vertical flow. Keep text editable and controls functional. Never use a screenshot as the background of a reconstruction.
+
+Use semantic roles first. Derive a named variant to change geometry, alignment or fill. Reuse palette names so the same code can switch themes. Measure body wrapping, hover and keyboard behavior. Preserve motion preferences by choosing zero duration when appropriate. Vectors scale with their allocated box. Match its aspect ratio to the intended shape or expect distortion. A drawn path alone has no action. Use an actual button to provide one.
+
+## Named styles and vector primitives
+
+Use Ui{"variant","newStyle","existingStyle","key=value;key=value"} at root before use. Inherit an earlier style or variant. Use named tokens for bg, fg, end (gradient end), border. Use - to clear bg, end or border. Numeric properties are width (stroke 0..12), size (9..72), pad and gap (0..80), height (minimum 0..2048), shadow (0..12), angle (0..360), alpha (background 0..255), motion (0..3000 ms), radius (one or four comma-separated values 0..128 clockwise from top left). align is left, center or right. weight is regular, semibold or bold. Prefix a property with small. for a replacement below 640 window pixels. Place small overrides after base values. Avoid duplicate keys.
+
+Ui{"vector","curve","M,0,900;C,300,0,600,900,1000,100","lineStyle"} uses the named style's height, pad and foreground. Set width=3 for a stroke or width=0 for a filled path. Coordinates are integers 0..1000 scaled independently to available width and height. M and L take a pair, C takes two controls then an endpoint, Z closes a contour. Commands separated by semicolons. No embedded scripts, raw SVG or arbitrary CSS.

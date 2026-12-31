@@ -4,6 +4,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 
 const topics = [
+  [/\.html?\b|\.[cm]?js\b|\.css\b|javascript|html|\.vayb\b/i, 'STUDIO_WEB.md'],
   [/vay[-_ ]?db|database|sqlite|دیتابیس|پایگاه داده/i, 'VAY_DB.md'],
   [/canvas|widget|Ui\{|کامپوننت/i, 'CANVAS.md'],
   [/debug|native|دیباگ/i, 'NATIVE_BUILDS.md'],

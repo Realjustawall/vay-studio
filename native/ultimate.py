@@ -1,0 +1,241 @@
+"""Studio Tools. Local, non-executing source import and native Surface verification."""
+import ast, hashlib, json, re, subprocess, sys, tempfile
+from pathlib import Path
+from xml.etree import ElementTree as ET
+from PIL import Image, ImageChops, ImageStat
+from pixel import recognize
+
+ROOT = Path(__file__).resolve().parent
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest().upper()
+
+def verify():
+    lock = json.loads((ROOT/'core-lock.json').read_text())
+    if {r['name'] for r in lock} != {'vay.exe','surface2.json','surface-design.md','hypercore.md','infinity.md'}:
+        raise ValueError('Incomplete knowledge package')
+    for r in lock:
+        if digest(ROOT/r['name']) != r['sha256']:
+            raise ValueError('Core package drift in '+r['name'])
+    return lock
+
+def migrate(path):
+    if path.stat().st_size > 2_000_000:
+        raise ValueError('Source exceeds 2 MB')
+    text = path.read_text(encoding='utf-8-sig')
+    if path.suffix.lower()=='.py':
+        for stmt in ast.parse(text).body:
+            call = getattr(stmt,'value',None)
+            if not (isinstance(stmt,ast.Expr) and isinstance(call,ast.Call)
+                    and isinstance(call.func,ast.Name) and call.func.id=='print'
+                    and not call.keywords and len(call.args)==1
+                    and isinstance(call.args[0],ast.Constant) and isinstance(call.args[0].value,str)):
+                raise ValueError(f'Unsupported Python statement at line {stmt.lineno}')
+            yield ('body',call.args[0].value,{'line':stmt.lineno})
+    else:
+        m = re.fullmatch(r'\s*export\s+default\s+function\s+[A-Z]\w*\(\s*\)\s*\{\s*return\s+(<[^{}&!]+>)\s*;?\s*\}\s*',text)
+        if not m:
+            raise ValueError('Expected a static default component with one literal JSX return')
+        root = ET.fromstring(m[1])
+        for i,e in enumerate(root.iter()):
+            if e.attrib or (e.tail or '').strip():
+                raise ValueError('Unsupported JSX attributes or mixed text')
+            if e.tag in ('main','section','div') and not (e.text or '').strip():
+                continue
+            if e.tag not in ('h1','h2','p','span') or len(e):
+                raise ValueError('Unsupported JSX element '+e.tag)
+            yield ({'h1':'title','h2':'heading'}.get(e.tag,'body'),(e.text or '').strip(),{'element':i})
+
+def analyze(path):
+    with Image.open(path) as img:
+        if img.format not in ('PNG','JPEG') or img.width*img.height>16000000:
+            raise ValueError('Expected PNG or JPEG up to 16 MP')
+        words = recognize(str(path))
+        if not words:
+            raise ValueError('Windows OCR unavailable or no text found')
+        lines=[]
+        for w in sorted(words,key=lambda w:(w['y']+w['h']/2,w['x'])):
+            if not lines or abs(w['y']-lines[-1][0]['y'])>w['h']*.55:
+                lines.append([])
+            lines[-1].append(w)
+        for group in lines:
+            group.sort(key=lambda w:w['x'])
+            yield ('heading' if max(w['h'] for w in group)>24 else 'body',
+                   ' '.join(w['text'] for w in group),{'words':group,'size':img.size})
+
+def generate(paths,parent):
+    lock=verify()
+    if not 1<=len(paths)<=16:
+        raise ValueError('Select 1 to 16 inputs')
+    stage=Path(tempfile.mkdtemp(prefix='studio-',dir=parent))
+    report={'schema':1,'core':lock,'screens':[]}
+    for index,path in enumerate(paths):
+        entry={'source':str(path),'status':'unsupported','mapping':[]}
+        report['screens'].append(entry)
+        try:
+            image=path.suffix.lower() in ('.png','.jpg','.jpeg')
+            entry['sha256']=digest(path) if path.stat().st_size<64000000 else None
+            if not entry['sha256']:
+                raise ValueError('Input too large')
+            rows=list(analyze(path) if image else migrate(path))
+            if not 1<=len(rows)<=200:
+                raise ValueError('Expected 1 to 200 text nodes')
+            src=['@A.Cn{}','Ui{"surface","app","Studio","auto"}']
+            for i,(role,value,origin) in enumerate(rows):
+                if not value or any(c in value for c in '"\\{}') or not value.isprintable():
+                    raise ValueError('Unsafe or empty Surface text')
+                src.append(f'Ui{{"label","n{i}","{value}","{role}"}}')
+                entry['mapping'].append(dict(origin,node=f'n{i}',line=len(src)))
+            target=stage/f'screen{index}.vay'
+            target.write_text('\n'.join(src)+'\n',encoding='utf8')
+            diag=run([ROOT/'vay.exe','diagnose',target],stage)
+            entry.update(file=target.name,diagnostics=json.loads(diag),status='partial',
+                         gap='Text only. Layout and interactions require review. Python stdout becomes labels.')
+        except Exception as e:
+            entry.update(error=str(e),mapping=[])
+        (stage/'project.json').write_text(json.dumps(report,indent=2),encoding='utf8')
+    return stage
+
+def run(args,cwd):
+    p=subprocess.run(args,cwd=cwd,capture_output=True,timeout=90,creationflags=0x8000000)
+    out=(p.stdout+p.stderr).decode('utf8','replace')
+    if p.returncode:
+        raise ValueError(out[:1500] or f'Exit {p.returncode}')
+    return out
+
+def check(source,reference=None):
+    verify()
+    dest=Path(tempfile.mkdtemp(prefix='verification-',dir=source.parent))
+    exe=dest/'screen.exe'
+    # Only launch known, declarative text surfaces.
+    lines=source.read_text(encoding='utf8').splitlines()
+    if lines[:2]!=['@A.Cn{}','Ui{"surface","app","Studio","auto"}'] or len(lines)<3 or not all(
+        re.fullmatch(r'Ui\{"label","n\d+","[^"\\{}]+","(title|heading|body)"\}',s) for s in lines[2:]):
+        raise ValueError('Only generated label surfaces can be auto-run')
+    copy=dest/'input.vay'
+    copy.write_text('\n'.join(lines)+'\n',encoding='utf8')
+    run([ROOT/'vay.exe','build',copy,exe],dest)
+    run([exe,'--smoke'],dest)
+    run([exe,'--snapshot'],dest)
+    result={'bytes':exe.stat().st_size,'smoke':'passed','source':digest(copy)}
+    with Image.open(dest/'wide.png') as out:
+        result['size']=out.size
+        if reference:
+            with Image.open(reference) as ref:
+                if ref.width*ref.height>16000000:
+                    raise ValueError('Reference too large')
+                result['referenceSize']=ref.size
+                from collections import Counter
+                def tokens(path):
+                    words=recognize(str(path))
+                    return Counter(w['text'] for w in words) if words else None
+                a,b=tokens(reference),tokens(dest/'wide.png')
+                result['ocrMissing']=list((a-b).elements()) if a and b else None
+                result['ocrAdded']=list((b-a).elements()) if a and b else None
+                diff=ImageChops.difference(out.convert('RGB'),ref.convert('RGB').resize(out.size))
+                diff.save(dest/'difference.png')
+                result['resizedMeanAbsoluteError']=sum(ImageStat.Stat(diff).mean)/3
+    (dest/'result.json').write_text(json.dumps(result,indent=2))
+    return dest
+
+def knowledge(query):
+    verify()
+    if not isinstance(query,str) or not query.strip():
+        raise ValueError('Enter a search term')
+    return '\n'.join(f'{name} L{i}  {line}' for name in
+        ('surface-design.md','infinity.md','hypercore.md','surface2.json')
+        for i,line in enumerate((ROOT/name).read_text(encoding='utf8').splitlines(),1)
+        if query.casefold() in line.casefold())[:8000] or 'No local matches'
+
+def serve():
+    for line in sys.stdin:
+        rid=None
+        try:
+            req=json.loads(line)
+            if 'id' not in req:
+                continue
+            rid=req['id']
+            method=req['method']
+            params=req.get('params',{})
+            if method=='initialize':
+                data={'protocolVersion':'2025-06-18','capabilities':{'tools':{}},
+                      'serverInfo':{'name':'vay-perfect','version':'0.1'}}
+            elif method=='ping':
+                data={}
+            elif method=='tools/list':
+                data={'tools':[{'name':'vay_lookup','description':'Search bundled VAY documentation',
+                    'inputSchema':{'type':'object','properties':{'query':{'type':'string'}},'required':['query']}}]}
+            elif method=='tools/call' and params.get('name')=='vay_lookup':
+                data={'content':[{'type':'text','text':knowledge(params['arguments']['query'])}]}
+            else:
+                print(json.dumps(dict(jsonrpc='2.0',id=rid,error=dict(code=-32601,message='Unknown method'))),flush=True)
+                continue
+            reply=dict(result=data)
+        except Exception as e:
+            reply=dict(error=dict(code=-32602,message=str(e)))
+        print(json.dumps(dict(jsonrpc='2.0',id=rid,**reply)),flush=True)
+
+def desktop():
+    import tkinter as tk
+    from tkinter import filedialog as fd, ttk
+    from concurrent.futures import ThreadPoolExecutor
+    import os
+    window=tk.Tk()
+    window.title('VAY Studio   /   Engineering tools')
+    window.geometry('860x540')
+    window.configure(bg='#16191e')
+    bar=tk.Frame(window,bg='#16191e')
+    bar.pack(fill='x',padx=16,pady=16)
+    view=tk.Text(window,bg='#20242a',fg='#eef1f5',font=('Consolas',11),wrap='word',padx=18,pady=18,relief='flat')
+    view.pack(fill='both',expand=True,padx=16,pady=(0,16))
+    pool=ThreadPoolExecutor(1)
+    def show(value):
+        view.config(state='normal')
+        view.delete('1.0','end')
+        view.insert('end',value)
+        view.config(state='disabled')
+    def submit(fn):
+        task=pool.submit(fn)
+        show('Working locally...')
+        def wait():
+            if not task.done():
+                window.after(100,wait)
+                return
+            try:
+                value=task.result()
+                if isinstance(value,Path):
+                    report=value/('result.json' if (value/'result.json').exists() else 'project.json')
+                    show(str(value)+'\n\n'+report.read_text(encoding='utf8'))
+                    os.startfile(value)
+                else:
+                    show(value)
+            except Exception as e:
+                show(str(e))
+        wait()
+    def collect(ext):
+        files=fd.askopenfilenames(filetypes=[('Inputs',ext)])
+        if files:
+            parent=fd.askdirectory(title='Choose output parent')
+            if parent:
+                submit(lambda:generate(list(map(Path,files)),Path(parent)))
+    def test():
+        src=fd.askopenfilename(filetypes=[('Generated Surface','*.vay')])
+        if src:
+            ref=fd.askopenfilename(title='Optional reference image. Cancel to skip comparison',filetypes=[('Images','*.png *.jpg *.jpeg')])
+            submit(lambda:check(Path(src),ref))
+    for title,ext in [('Picture to Pixel','*.png *.jpg *.jpeg'),('REMO-React','*.jsx *.tsx'),('REMO-Py','*.py')]:
+        ttk.Button(bar,text=title,command=lambda x=ext:collect(x)).pack(side='left',padx=3)
+    ttk.Button(bar,text='JustBuild check',command=test).pack(side='left',padx=3)
+    query=ttk.Entry(bar,width=18)
+    query.pack(side='left',padx=6)
+    query.insert(0,'button')
+    def search():
+        term=query.get()
+        submit(lambda:knowledge(term))
+    ttk.Button(bar,text='VAY Perfect',command=search).pack(side='left')
+    submit(lambda:'EXPERIMENTAL    /    Windows x64\n\nCompiler verified against local lock\n'+verify()[0]['sha256']+
+        '\n\nImport text from images, static JSX or literal Python print calls.\nEach import creates a separate folder with editable screens and a mapping report.\n\nJustBuild tests generated text screens. It can compare a reference with a native snapshot.\n\nSearch the bundled documentation using VAY Perfect.')
+    window.mainloop()
+
+if __name__=='__main__':
+    serve() if '--mcp' in sys.argv else desktop()

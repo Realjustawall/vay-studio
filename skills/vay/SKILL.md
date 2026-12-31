@@ -9,8 +9,14 @@ Use the shortest correct source. Preserve existing app identity, storage slots, 
 
 1. Prefer one `.vay` file with built-in instructions. Use companions only for behavior that requires them or when the project already uses them. Never invent instruction names, operand types, or integer mode values.
 2. Read [grammar and opcode tables](references/spec/grammar.md) for unfamiliar instructions. Check the [project contract](references/specification/VAY_PROJECT.md) before introducing companions, imports, or legacy migrations.
-3. Check with `node cli.mjs check app.vay --policy strict`. Build with `node cli.mjs build app.vay --target web --policy strict`. For source/binary/model equivalence, run `node cli.mjs test app.vay`.
+3. For Windows native builds, follow [Win64 compiler checks](references/win64-core.md). For web, check with `node cli.mjs check app.vay --policy strict`. Build with `node cli.mjs build app.vay --target web --policy strict`. For source/binary/model equivalence, run `node cli.mjs test app.vay`.
 4. Report a platform feature only after checking its target contract. Authored scripts require web. Keep compatibility with existing binary opcodes and vocabulary IDs.
+
+For reconstruction, use [visual analysis, variants and paths](references/infinity.md). Test a width that was not provided and document inferred behavior. For Windows UI, read [semantic design and composition](references/surface-design.md) first. Identify the user's primary action, choose a density and create a hierarchy using role names. Group related controls. Preserve visible labels and keyboard focus. Let content determine wrapping. Use default light and dark palettes first and verify both before adding custom colors. Keep motion brief and purposeful. Check --audit-ui, --snapshot and actual keyboard behavior.
+
+Use [state and interaction](references/surface2.md) and [API metadata](references/surface2.json) for component boundaries, bindings and event types. [Explicit styling](references/surface.md) is available when semantic roles are insufficient. Preserve the legacy analytics profile for existing projects that use it.
+
+For native performance work, read [Hypercore contracts and measurements](references/hypercore.md). Use immutable N operands for constants, preserve editable I operands, and keep Surface fields local. Use the headless reduction only for raw signed little-endian i32 input. Verify the result against an independent sum. Check memory and wall time separately. Never assume more workers improve performance or invent unsupported GPU, socket or async syntax.
 
 ## Compact reference
 
@@ -23,6 +29,8 @@ Use the shortest correct source. Preserve existing app identity, storage slots, 
 For VAY-DB use [the host API](references/specification/VAY_DB.md). Keep database access on the Node host. Never invent database opcodes. Use bound values and a private directory. For Canvas, Ui takes type, name, label and value as strings. Test with the bundled compiler.
 
 ## Reference routing
+
+For separate web files, binary viewing and host-side data read [Studio workflows](references/specification/STUDIO_WEB.md).
 
 - [Compiler and targets](references/compiler.md), [verification status](references/verification.md), [vocabulary](references/spec/vocabulary.json).
 - UI and assets: [authoring](references/specification/UI_AUTHORING.md), [components](references/specification/COMPONENTS.md), [design library](references/specification/DESIGN_LIBRARY.md), [interaction](references/specification/UI_INTERACTION.md), [canvas](references/specification/CANVAS_VISUALS.md), [navigation](references/specification/NAVIGATION_ASSETS.md).

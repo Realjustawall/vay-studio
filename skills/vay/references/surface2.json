@@ -1,0 +1,229 @@
+{
+  "version": "2.0-experimental",
+  "target": "windows-x64",
+  "profile": "surface",
+  "instruction": "Ui",
+  "types": {
+    "int": [
+      -99999,
+      99999
+    ],
+    "text": {
+      "bytes": 255
+    },
+    "bool": [
+      "true",
+      "false"
+    ],
+    "int[]": {
+      "capacity": 64
+    }
+  },
+  "ui": {
+    "surface": [
+      "id",
+      "title",
+      "style"
+    ],
+    "theme": [
+      "name",
+      "parent",
+      "assignments"
+    ],
+    "style": [
+      "name",
+      "background",
+      "properties"
+    ],
+    "define": [
+      "name",
+      "initial",
+      "style"
+    ],
+    "use": [
+      "id",
+      "prop",
+      "component;variant[;name=value]*"
+    ],
+    "stack": [
+      "id",
+      "unused",
+      "style"
+    ],
+    "grid": [
+      "id",
+      "minWidth",
+      "style"
+    ],
+    "overlay": [
+      "id",
+      "unused",
+      "style"
+    ],
+    "button": [
+      "id",
+      "caption;action",
+      "style"
+    ],
+    "label": [
+      "id",
+      "text",
+      "style"
+    ],
+    "show": [
+      "id",
+      "unused",
+      "style"
+    ],
+    "meter": [
+      "id",
+      "maximum",
+      "style"
+    ],
+    "row": [
+      "id",
+      "weights",
+      "style"
+    ],
+    "input": [
+      "path",
+      "type",
+      "default"
+    ],
+    "field": [
+      "path",
+      "type",
+      "literal"
+    ],
+    "event": [
+      "name",
+      "commands",
+      "-"
+    ],
+    "when": [
+      "id",
+      "boolPath",
+      "style"
+    ],
+    "each": [
+      "id",
+      "listPath",
+      "style"
+    ],
+    "edit": [
+      "id",
+      "mutableTextPath;placeholder",
+      "style"
+    ],
+    "variant": [
+      "name",
+      "baseStyle",
+      "key=value;..."
+    ],
+    "vector": [
+      "id",
+      "path",
+      "style"
+    ]
+  },
+  "containers": [
+    "define",
+    "stack",
+    "grid",
+    "overlay",
+    "show",
+    "row",
+    "when"
+  ],
+  "close": "Ge",
+  "verbs": {
+    "add": "int",
+    "flip": "bool",
+    "push": "int[]",
+    "reverse": "int[]",
+    "pop": "int[]",
+    "set": "same type"
+  },
+  "style": [
+    "foreground",
+    "size",
+    "radius",
+    "padding",
+    "gap"
+  ],
+  "extended": [
+    "gradientEnd",
+    "outline",
+    "width",
+    "fillAlpha",
+    "durationMs"
+  ],
+  "bindings": [
+    "{@path}",
+    "{@path:count}",
+    "{@path:sum}",
+    "{data:key|fallback}",
+    "{prop}",
+    "{state}"
+  ],
+  "automaticRoots": [
+    "auto",
+    "auto-compact",
+    "auto-spacious"
+  ],
+  "semanticRoles": [
+    "page",
+    "card",
+    "dialog",
+    "group",
+    "columns",
+    "title",
+    "heading",
+    "body",
+    "muted",
+    "caption",
+    "primary",
+    "secondary",
+    "quiet",
+    "field",
+    "progress",
+    "list",
+    "badge",
+    "success",
+    "warning",
+    "danger"
+  ],
+  "vector": {
+    "range": [
+      0,
+      1000
+    ],
+    "commands": {
+      "M": 2,
+      "L": 2,
+      "C": 6,
+      "Z": 0
+    }
+  },
+  "variants": {
+    "breakpoint": "small. below 640px",
+    "properties": [
+      "bg",
+      "fg",
+      "end",
+      "border",
+      "width",
+      "size",
+      "pad",
+      "gap",
+      "height",
+      "shadow",
+      "angle",
+      "alpha",
+      "motion",
+      "radius",
+      "align",
+      "weight"
+    ]
+  }
+}
