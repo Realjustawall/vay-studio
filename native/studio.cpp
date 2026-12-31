@@ -237,7 +237,11 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM a,LPARAM b){
  case WM_GETMINMAXINFO:((MINMAXINFO*)b)->ptMinTrackSize={800,460};return 0;
  case WM_SIZE:if(edit&&buttons[11]&&!IsIconic(h))layout();return 0;
  case WM_APP+31:displayQuery((Query*)b);return 0;
+ case WM_RBUTTONUP:
+  if(GET_Y_LPARAM(b)<78){changeLayout(LAYOUT_MENU);return 0;}
+  return DefWindowProcW(h,m,a,b);
  case WM_COMMAND:
+  if(!b&&LOWORD(a)>=LAYOUT_SAVE&&LOWORD(a)<=LAYOUT_MENU){changeLayout(LOWORD(a));return 0;}
   if(!b&&LOWORD(a)>=firstNative&&LOWORD(a)<lastNative){command(LOWORD(a));return 0;}
   if((HWND)b==queryBox&&HIWORD(a)==EN_CHANGE){queryLater();return 0;}
   if((HWND)b==connectBtn&&HIWORD(a)==BN_CLICKED){if(toolMode==DATA)pickDatabase();else chooseScope();return 0;}
@@ -312,8 +316,8 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM a,LPARAM b){
      SendMessageW(edit,EM_SETSEL,p,p);SendMessageW(edit,EM_SCROLLCARET,0,0);SetFocus(edit);
     }
    }
-  }else if(chatOpen&&x>=cx&&x<cx+(preview?previewWidth:width)-10&&y<109){
-   if(preview&&live&&y>=77&&x>=cx+previewWidth-54){expanded=true;layout();return 0;}
+  }else if(chatOpen&&x>=cx&&x<cx+dockWidth-10&&y<109){
+   if(preview&&live&&y>=77&&x>=cx+dockWidth-54){expanded=true;layout();return 0;}
    if(y<77)beginPanel(7,x,y,x>cx+96?(preview?CHAT:-1):PREVIEW);else if(preview)command(PREVIEW);
   }else if(panel&&x>er-75&&x<er&&y>=bottom&&y<bottom+32){
    if(x>er-40)command(OUTPUT);else SetWindowTextW(logbox,L"");
@@ -347,7 +351,7 @@ LRESULT CALLBACK proc(HWND h,UINT m,WPARAM a,LPARAM b){
  case WM_PAINT:{
   PAINTSTRUCT ps;HDC dc=BeginPaint(h,&ps);
   frame(dc);dockHint(dc);EndPaint(h,&ps);return 0;}
- case WM_CLOSE:if(confirm()){if(!testing)prefs(true);stopLive();DestroyWindow(h);}return 0;
+ case WM_CLOSE:if(confirm()){if(!testing){prefs(true);savePlacement();}stopLive();DestroyWindow(h);}return 0;
  case WM_DESTROY:stopLive();PostQuitMessage(0);return 0;
  }
  return DefWindowProcW(h,m,a,b);
@@ -398,10 +402,10 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
  bool showcase=argc==2&&W(args[1])==L"--showcase";
  if(showcase)initial=dir+L"Examples\\music.vay";
  if(argc>1&&!testing&&!showcase&&!database&&GetFullPathNameW(args[1],4096,path,nullptr))initial=path;
- if(!testing)prefs(false);
- LocalFree(args);output(L"Ready   /   F5 Run   ·   F7 Preview   ·   Ctrl+Space Snippets   ·   Ctrl+Shift+U Studio Tools   /   Ctrl+Shift+P Pixel Copy");openFile(initial);
+
+ LocalFree(args);output(L"Ready   /   Ctrl+F10 Layouts   /   F5 Run   ·   F7 Preview   ·   Ctrl+Space Snippets   ·   Ctrl+Shift+U Studio Tools   /   Ctrl+Shift+P Pixel Copy");openFile(initial);
  if(testing){if(text(edit).empty())return 4;command(CHAT);command(DOCK);command(CLOSECHAT);command(DEBUG);if(!busy)return 5;}
- else {ShowWindow(win,show);if(database){showTool(DATA);SetWindowTextW(connectBtn,leaf(dbFile).c_str());}if(argc==1||showcase){preview=chatOpen=true;layout();SetTimer(win,5,200,nullptr);}}
+ else {prefs(false);layout();showWorkspace(show);if(database){showTool(DATA);SetWindowTextW(connectBtn,leaf(dbFile).c_str());}if(argc==1||showcase){preview=chatOpen=true;layout();SetTimer(win,5,200,nullptr);}}
  MSG msg;
  while(GetMessageW(&msg,nullptr,0,0)>0){
  if(msg.message==WM_KEYDOWN){
@@ -425,7 +429,8 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
  if(msg.wParam==VK_RETURN&&msg.hwnd==matchesBox){activateResult();continue;}
  if(msg.wParam==VK_ESCAPE&&toolMode&&!expanded&&!fullscreen){toolMode=0;layout();SetFocus(edit);continue;}
  if(msg.wParam==VK_F11||(fullscreen&&msg.wParam==VK_ESCAPE)){trueFullscreen();continue;}
- if(msg.wParam=='0'&&GetKeyState(VK_CONTROL)<0&&GetKeyState(VK_SHIFT)<0){prefs(false,true);explorer=panel=true;layout();continue;}
+ if(msg.wParam==VK_F10&&GetKeyState(VK_CONTROL)<0){changeLayout(LAYOUT_MENU);continue;}
+ if(msg.wParam=='0'&&GetKeyState(VK_CONTROL)<0&&GetKeyState(VK_SHIFT)<0){changeLayout(LAYOUT_RESET);continue;}
  if(expanded&&msg.wParam==VK_ESCAPE){expanded=false;layout();continue;}
  int k=msg.wParam,id=k==VK_F5?RUN:k==VK_F6?DEBUG:k==VK_F7?PREVIEW:0;
  if(GetKeyState(VK_CONTROL)<0)id=k=='B'?BUILD:k=='N'?202:k=='S'?SAVE:k=='O'?OPEN:k=='J'?OUTPUT:k=='L'?CHAT:id;

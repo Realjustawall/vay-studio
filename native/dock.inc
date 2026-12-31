@@ -1,3 +1,4 @@
+int dockWidth=0;
 int railOrder[]={0,OPEN,DEBUG,CHAT,PREVIEW,DATA};
 int explorerX,explorerEdge,editorY,editorEnd,dragItem=-1,downX,downY,downAction=-1,overRail=-1;
 int hoverX,hoverY,resizeX,resizeY;
@@ -13,7 +14,7 @@ void cursorDamage(){
 void layout();
 void resizeNow(){
  KillTimer(win,7);resizing=false;
- if(drag)(preview?previewWidth:width)+=(resizeX-edge)*(left?1:-1);
+ if(drag)(preview?previewWidth:width)=clamp(dockWidth+(resizeX-edge)*(left?1:-1),250,max(250,Wd-sidebar-355));
  if(sideDrag)sideWidth=clamp(sideRight?Wd-resizeX+48:resizeX,185,348);
  if(bottomDrag)outputHeight=clamp(outputTop?resizeY-78:H-24-resizeY,95,max(95,H-255));
  layout();
@@ -69,13 +70,21 @@ void trueFullscreen(){
  }
  layout();
 }
-void prefs(bool write,bool reset=false){
+bool prefs(bool write,bool reset=false,int slot=0){
+ W section=slot?L"Layout"+to_wstring(slot):L"Workspace";
+ bool ok=true;
  W path=dir+L"VayStudio.ini";
+ if(slot&&!write&&!GetPrivateProfileIntW(section.c_str(),L"Saved",0,path.c_str()))return false;
  auto setting=[&](const wchar_t* name,int value,int fallback,int lo,int hi){
-  if(write)WritePrivateProfileStringW(L"Workspace",name,to_wstring(value).c_str(),path.c_str());
-  return write?value:reset?fallback:clamp((int)GetPrivateProfileIntW(L"Workspace",name,fallback,path.c_str()),lo,hi);
+  if(write&&!WritePrivateProfileStringW(section.c_str(),name,to_wstring(value).c_str(),path.c_str()))ok=false;
+  return write?value:reset?fallback:clamp((int)GetPrivateProfileIntW(section.c_str(),name,fallback,path.c_str()),lo,hi);
  };
+ if(slot&&write&&!WritePrivateProfileStringW(section.c_str(),L"Saved",L"0",path.c_str()))return false;
+ if(!slot&&!reset){
  autoSave=setting(L"AutoSave",autoSave,0,0,1);autoFill=setting(L"AutoFill",autoFill,1,0,1);
+ }
+ explorer=setting(L"ExplorerVisible",explorer,1,0,1);
+ panel=setting(L"OutputVisible",panel,1,0,1);
  sideRight=setting(L"ExplorerRight",sideRight,0,0,1);
  left=setting(L"ToolsLeft",left,0,0,1);
  outputTop=setting(L"OutputTop",outputTop,0,0,1);
@@ -89,4 +98,64 @@ void prefs(bool write,bool reset=false){
   valid=valid&&find(defaults,defaults+6,order[i])!=defaults+6&&find(order,order+i,order[i])==order+i;
  }
  if(valid)copy(order,order+6,railOrder);
+ if(slot&&write&&ok)setting(L"Saved",1,0,0,1);
+ return ok;
+}
+enum {LAYOUT_SAVE=7601,LAYOUT_LOAD=7611,LAYOUT_RESET=7620,LAYOUT_MENU};
+void changeLayout(int id){
+ if(id==LAYOUT_MENU){
+  HMENU m=CreatePopupMenu();
+  for(int i=1;i<=3;i++){
+   W caption=L"Restore layout "+to_wstring(i);
+   AppendMenuW(m,MF_STRING,LAYOUT_LOAD+i-1,caption.c_str());
+  }
+  AppendMenuW(m,MF_SEPARATOR,0,nullptr);
+  for(int i=1;i<=3;i++){
+   W caption=L"Save current layout to "+to_wstring(i);
+   AppendMenuW(m,MF_STRING,LAYOUT_SAVE+i-1,caption.c_str());
+  }
+  AppendMenuW(m,MF_SEPARATOR,0,nullptr);
+  AppendMenuW(m,MF_STRING,LAYOUT_RESET,L"Reset layout\tCtrl+Shift+0");
+  POINT pt;GetCursorPos(&pt);
+  id=TrackPopupMenu(m,TPM_RETURNCMD|TPM_NONOTIFY,pt.x,pt.y,0,win,nullptr);
+  DestroyMenu(m);
+ }
+ if(id>=LAYOUT_SAVE&&id<LAYOUT_SAVE+3){
+  if(!prefs(true,false,id-LAYOUT_SAVE+1))
+   MessageBoxW(win,L"Unable to write VayStudio.ini.",L"Save layout",MB_ICONERROR);
+  return;
+ }
+ if(id==LAYOUT_RESET)prefs(false,true);
+ else if(id>=LAYOUT_LOAD&&id<LAYOUT_LOAD+3){
+  if(!prefs(false,false,id-LAYOUT_LOAD+1)){
+   MessageBoxW(win,L"Save a layout to this slot first.",L"Restore layout",MB_OK);return;
+  }
+ }else return;
+ expanded=false;layout();SetFocus(edit);
+}
+void savePlacement(){
+ WINDOWPLACEMENT pos={sizeof(pos)};
+ if(fullscreen)pos=normalPlace;
+ else if(!GetWindowPlacement(win,&pos))return;
+ auto r=pos.rcNormalPosition;
+ int values[]={r.left,r.top,r.right,r.bottom,pos.showCmd==SW_SHOWMAXIMIZED||bool(pos.flags&WPF_RESTORETOMAXIMIZED)};
+ W s;
+ for(int n:values)s+=to_wstring(n)+L" ";
+ WritePrivateProfileStringW(L"Window",L"Normal",s.c_str(),(dir+L"VayStudio.ini").c_str());
+}
+void showWorkspace(int requested){
+ wchar_t data[160]={};
+ GetPrivateProfileStringW(L"Window",L"Normal",L"",data,160,(dir+L"VayStudio.ini").c_str());
+ WINDOWPLACEMENT pos={sizeof(pos)};
+ RECT &r=pos.rcNormalPosition;
+ int zoom=0;
+ if((requested==SW_SHOWNORMAL||requested==SW_SHOWDEFAULT||requested==SW_SHOW)&&
+    swscanf(data,L"%ld %ld %ld %ld %d",&r.left,&r.top,&r.right,&r.bottom,&zoom)==5){
+  auto w=(long long)r.right-r.left,h=(long long)r.bottom-r.top;
+  if(w>=800&&h>=460&&w<=32768&&h<=32768&&MonitorFromRect(&r,MONITOR_DEFAULTTONULL)){
+   pos.showCmd=zoom?SW_SHOWMAXIMIZED:SW_SHOWNORMAL;
+   if(SetWindowPlacement(win,&pos))return;
+  }
+ }
+ ShowWindow(win,requested);
 }

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 49,
+    "description": "Resizing and docking",
+    "existing": "Edge docking, draggable panels",
+    "target": "Remember requested chat and preview widths independently from constrained layout",
+    "files": [
+      "native/studio.cpp",
+      "native/paint.inc",
+      "native/workbench.inc",
+      "native/dock.inc"
+    ],
+    "status": "In progress",
+    "tests": "native/test_layouts.py and native/test_docking.py in separate fresh portable folders, pinned stable compiler",
+    "benchmarks": "602624-byte Studio executable, runtime performance not measured",
+    "platform": "Windows x64",
+    "compatibility": "Backward-compatible VayStudio.ini settings. Existing compiler lock unchanged.",
+    "limitations": "Layout slots retain dock positions and dimensions, rail order, explorer and output visibility. Tools and running preview content are not stored. Commands can show Output again.",
+    "blockers": "Existing Moonlight fixed-pixel assertion requires default height. A 1260 x 730 outer window failed the assertion. Default geometry passed.",
+    "next": "Make preview interactions scale-aware, verify mixed-DPI multi-monitor restore and extend persistence to editor groups."
+  },
+  {
+    "id": 74,
+    "description": "Layout persistence",
+    "existing": "Global panel positions and dimensions",
+    "target": "Three layout slots, sidebar and output visibility, normal bounds, maximized state, independent layout reset",
+    "files": [
+      "native/studio.cpp",
+      "native/paint.inc",
+      "native/workbench.inc",
+      "native/dock.inc"
+    ],
+    "status": "In progress",
+    "tests": "native/test_layouts.py and native/test_docking.py in separate fresh portable folders, pinned stable compiler",
+    "benchmarks": "602624-byte Studio executable, runtime performance not measured",
+    "platform": "Windows x64",
+    "compatibility": "Backward-compatible VayStudio.ini settings. Existing compiler lock unchanged.",
+    "limitations": "Layout slots retain dock positions and dimensions, rail order, explorer and output visibility. Tools and running preview content are not stored. Commands can show Output again.",
+    "blockers": "Existing Moonlight fixed-pixel assertion requires default height. A 1260 x 730 outer window failed the assertion. Default geometry passed.",
+    "next": "Make preview interactions scale-aware, verify mixed-DPI multi-monitor restore and extend persistence to editor groups."
+  }
+]

@@ -119,7 +119,7 @@ void frame(HDC dc){
   txt(dc,e-72,bottom,32,31,L"\uea81",icon,dim,true);txt(dc,e-40,bottom,32,31,L"\uea76",icon,dim,true);
  }
  if(chatOpen){
-  int b=cx+(preview?previewWidth:width)-10;
+  int b=cx+dockWidth-10;
   card(cx,b);
   rect(dc,cx+(preview?8:101),44,86,29,line,6);
   txt(dc,cx+14,44,20,29,L"\ueb2f",icon,ink,true);txt(dc,cx+37,44,60,29,L"Preview",normal,preview?ink:dim);

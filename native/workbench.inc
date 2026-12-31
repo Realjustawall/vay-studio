@@ -25,11 +25,11 @@ void layout(){
   InvalidateRect(win,nullptr,FALSE);return;
  }
  expanded=false;ShowWindow(edit,SW_SHOWNA);
- int &size=preview?previewWidth:width;
+ int size=preview?previewWidth:width;
  sidebar=explorer&&(w>=975||toolMode)?(toolMode?max(300,sideWidth):sideWidth):48;
  if(w<975&&toolMode&&chatOpen)sidebar=244;
  size=clamp(size,250,max(250,w-sidebar-355));
- int cw=chatOpen?size:0;
+ int cw=dockWidth=chatOpen?size:0;
  int start=sideRight?48:sidebar,end=sideRight?w-sidebar+48:w;
  explorerX=sideRight?end-48:0;explorerEdge=sideRight?end:sidebar;
  ex=start+(left?cw:0);er=end-10-(left?0:cw);cx=left?start:end-cw;
