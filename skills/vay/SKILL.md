@@ -36,3 +36,12 @@ For separate web files, binary viewing and host-side data read [Studio workflows
 - UI and assets: [authoring](references/specification/UI_AUTHORING.md), [components](references/specification/COMPONENTS.md), [design library](references/specification/DESIGN_LIBRARY.md), [interaction](references/specification/UI_INTERACTION.md), [canvas](references/specification/CANVAS_VISUALS.md), [navigation](references/specification/NAVIGATION_ASSETS.md).
 - Companions: [compact forms](references/specification/COMPACT_COMPANIONS.md), [CSS](references/specification/EMBEDDED_CSS.md), [motion and libraries](references/specification/ANIMATION_LIBRARIES_LINUX.md).
 - Data and behavior: [records](references/specification/RECORDS.md), [dataflow](references/specification/DATAFLOW.md), [virtual lists](references/specification/VIRTUAL_UI.md), [audio](references/specification/AUDIO_DECK.md), [VM debugger](references/specification/VM_DEBUG.md), [execution semantics](references/specification/SEMANTICS.md).
+
+## Experimental targets
+
+Experimental migration/universal-01 only. Shift+Build or Ctrl+Shift+B requires a separately trusted vay-experimental.exe. Stable Build uses vay.exe.
+Windows x64 forms: build-native input.vay output.exe windows-x64. Shared event host, 32 matched traces.
+Linux GTK 3 forms: linux-gtk-x64 outputs .elf with VAY_ZIG and VAY_GTK_LIB. X11 calculator tested. No Surface parity or GPU certification.
+Linux file reductions: linux-x64, linux-arm64 and linux-x86 produce .elf. ARM64 and x86 ran in QEMU. HTTP reduction tested on x64 loopback only.
+Android android-jni-source emits C. android-arm64-abi-probe emits a .so. Neither creates an APK. Use native/universal/android/build.ps1 in VAY for debug APK builds. Android runtime not certified.
+Do not route VayFy or general Surface applications through these experimental targets.

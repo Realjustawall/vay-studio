@@ -138,14 +138,23 @@ def check(source,reference=None):
     (dest/'result.json').write_text(json.dumps(result,indent=2))
     return dest
 
+MIGRATION = """Experimental migration/universal-01 only. Shift+Build or Ctrl+Shift+B requires a separately trusted vay-experimental.exe. Stable Build uses vay.exe.
+Windows x64 forms: build-native input.vay output.exe windows-x64. Shared event host, 32 matched traces.
+Linux GTK 3 forms: linux-gtk-x64 outputs .elf with VAY_ZIG and VAY_GTK_LIB. X11 calculator tested. No Surface parity or GPU certification.
+Linux file reductions: linux-x64, linux-arm64 and linux-x86 produce .elf. ARM64 and x86 ran in QEMU. HTTP reduction tested on x64 loopback only.
+Android android-jni-source emits C. android-arm64-abi-probe emits a .so. Neither creates an APK. Use native/universal/android/build.ps1 in VAY for debug APK builds. Android runtime not certified.
+Do not route VayFy or general Surface applications through these experimental targets."""
+
 def knowledge(query):
     verify()
     if not isinstance(query,str) or not query.strip():
         raise ValueError('Enter a search term')
-    return '\n'.join(f'{name} L{i}  {line}' for name in
+    results = [line for line in MIGRATION.splitlines() if query.casefold() in line.casefold()]
+    results.extend(f'{name} L{i}  {line}' for name in
         ('surface-design.md','infinity.md','hypercore.md','surface2.json')
         for i,line in enumerate((ROOT/name).read_text(encoding='utf8').splitlines(),1)
-        if query.casefold() in line.casefold())[:8000] or 'No local matches'
+        if query.casefold() in line.casefold())
+    return '\n'.join(results)[:8000] or 'No local matches'
 
 def serve():
     for line in sys.stdin:
