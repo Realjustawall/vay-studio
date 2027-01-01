@@ -157,10 +157,11 @@ def knowledge(query):
     return '\n'.join(results)[:8000] or 'No local matches'
 
 # Optional reviewed compiler alongside ultimate.py. Never launch a project executable.
+HYPER_CORE='8F5860C479C88221608071F900FA26B48B783F8104B997D109D388B1DF4E2596'
 FORM_CORE='86CA58C9142450667CD347A1483D12BB26430F1F48004C047094DD531D2C5576'
 def form_info(source):
     core=ROOT/'vay-form.exe'
-    if not core.is_file() or digest(core)!=FORM_CORE:
+    if not core.is_file() or digest(core) not in (FORM_CORE,HYPER_CORE):
         raise ValueError('Missing or unverified native form compiler')
     if not isinstance(source,str) or not 1<=len(source.encode('utf8'))<=65536:
         raise ValueError('Expected 1 to 65536 bytes of VAY form source')
@@ -168,6 +169,26 @@ def form_info(source):
         path=Path(folder)/'input.vay'
         path.write_bytes(source.encode('utf8'))
         p=subprocess.run([core,'analyze',path],cwd=folder,capture_output=True,timeout=8)
+        if p.returncode:
+            raise ValueError(p.stderr[:512].decode('utf8','replace'))
+        return json.loads(p.stdout)
+
+def memory_plan(args):
+    core=ROOT/'vay-form.exe'
+    if not core.is_file() or digest(core)!=HYPER_CORE:
+        raise ValueError('Verified Hypercore compiler required')
+    intervals=args['intervals']
+    if not isinstance(intervals,list) or not 1<=len(intervals)<=512:
+        raise ValueError('Expected 1 to 512 buffers')
+    if any(not isinstance(row,list) or len(row)!=3 for row in intervals):
+        raise ValueError('Expected [start, completion, bytes]')
+    rows=[[args['budget'],args.get('alignment',256)],*intervals]
+    if any(type(n)!=int or n<0 or n>=2**64 for row in rows for n in row):
+        raise ValueError('Expected unsigned integers')
+    with tempfile.TemporaryDirectory() as folder:
+        path=Path(folder)/'buffers.txt'
+        path.write_text('\n'.join(' '.join(map(str,row)) for row in rows))
+        p=subprocess.run([core,'plan-memory',path],cwd=folder,capture_output=True,timeout=5)
         if p.returncode:
             raise ValueError(p.stderr[:512].decode('utf8','replace'))
         return json.loads(p.stdout)
@@ -190,9 +211,14 @@ def serve():
             elif method=='tools/list':
                 data={'tools':[{'name':'vay_lookup','description':'Search bundled VAY documentation',
                     'inputSchema':{'type':'object','properties':{'query':{'type':'string'}},'required':['query']}}]}
-                if (ROOT/'vay-form.exe').is_file() and digest(ROOT/'vay-form.exe')==FORM_CORE:
+                if (ROOT/'vay-form.exe').is_file() and digest(ROOT/'vay-form.exe') in (FORM_CORE,HYPER_CORE):
                     data['tools'].append({'name':'vay_form_info','description':'Inspect VAY numeric form slots, row IDs and UTF-8 offsets without running the app. Example @A.Form{total=price*quantity}',
                         'inputSchema':{'type':'object','properties':{'source':{'type':'string','maxLength':65536}},'required':['source'],'additionalProperties':False}})
+                    if digest(ROOT/'vay-form.exe')==HYPER_CORE:
+                        data['tools'].append({'name':'vay_plan_memory','description':'Estimate aligned arena offsets for [start, exclusive completion, bytes] triples. No GPU allocation or fit guarantee.',
+                            'inputSchema':{'type':'object','properties':{'budget':{'type':'integer','minimum':0},'alignment':{'type':'integer','minimum':1},'intervals':{'type':'array','minItems':1,'maxItems':512,'items':{'type':'array','minItems':3,'maxItems':3,'items':{'type':'integer','minimum':0}}}},'required':['budget','intervals']}})
+            elif method=='tools/call' and params.get('name')=='vay_plan_memory':
+                data={'content':[{'type':'text','text':json.dumps(memory_plan(params['arguments']))}]}
             elif method=='tools/call' and params.get('name')=='vay_form_info':
                 data={'content':[{'type':'text','text':json.dumps(form_info(params['arguments']['source']))}]}
             elif method=='tools/call' and params.get('name')=='vay_lookup':

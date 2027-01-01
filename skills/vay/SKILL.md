@@ -49,3 +49,5 @@ Do not route VayFy or general Surface applications through these experimental ta
 ## Experimental form inspection
 
 When vay_form_info is advertised, supply inline VAY source in source. For a standalone numerical form use @A.Form{total=price*quantity} with three distinct names. Rows 0 and 1 set inputs, row 2 calculates and row 3 displays the result. Check the returned UTF-8 byte offsets against decoded text. Use explicit Input, Let, On and Show declarations for other labels and initial values. Do not assume the stable compiler accepts this dialect.
+
+When vay_plan_memory is available, use integer budget and optional power-of-two alignment in bytes. Pass up to 512 [start, completion, bytes] intervals. Completion is exclusive and must include the last asynchronous consumer. A plan estimates an arena only. Never present it as a measured GPU budget, real model fit or verified speedup. For Windows numeric forms, build-native with windows-pe-x64 emits a new executable. Use rebuild-pe only for a dedicated output in a trusted directory and preserve its .vay-owner sidecar.
