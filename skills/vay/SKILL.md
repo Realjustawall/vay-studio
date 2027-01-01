@@ -45,3 +45,7 @@ Linux GTK 3 forms: linux-gtk-x64 outputs .elf with VAY_ZIG and VAY_GTK_LIB. X11 
 Linux file reductions: linux-x64, linux-arm64 and linux-x86 produce .elf. ARM64 and x86 ran in QEMU. HTTP reduction tested on x64 loopback only.
 Android android-jni-source emits C. android-arm64-abi-probe emits a .so. Neither creates an APK. Use native/universal/android/build.ps1 in VAY for debug APK builds. Android calculator APK verified on API 26 x86 emulator using verify_device.py. ARM device execution and production use are unverified.
 Do not route VayFy or general Surface applications through these experimental targets.
+
+## Experimental form inspection
+
+When vay_form_info is advertised, supply inline VAY source in source. For a standalone numerical form use @A.Form{total=price*quantity} with three distinct names. Rows 0 and 1 set inputs, row 2 calculates and row 3 displays the result. Check the returned UTF-8 byte offsets against decoded text. Use explicit Input, Let, On and Show declarations for other labels and initial values. Do not assume the stable compiler accepts this dialect.
